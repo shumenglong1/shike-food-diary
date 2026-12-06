@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#231c17">
+<title>雨夜小灶 · 烹饪试玩</title>
+<style>:root{color-scheme:dark;--paper:#f3e6d1;--paper-ink:#362820;--ink:#fcf0da;--muted:#dcc4a5;--gold:#f4b86f;--edge:#fff0d330;--panel:#241c16;--sage:#9abb81;--coral:#ff9d78; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#211a16;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 18%,#3a2a20 0,transparent 60%),#211a16;min-height:100vh}button,a{-webkit-tap-highlight-color:transparent}button{color:inherit;font:inherit;min-height:44px;border:1px solid var(--edge);background:#4b382a;border-radius:9px;padding:.58rem .83rem;cursor:pointer;font-weight:650}button:hover:not(:disabled){filter:brightness(1.13)}button:focus-visible,a:focus-visible{outline:3px solid #ffd28d;outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}[hidden]{display:none!important}
+.top,.shell{width:min(1376px,calc(100% - 64px));margin-inline:auto}.top{height:82px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);font-size:20px;font-weight:720;letter-spacing:.11em}.seal{display:grid;place-items:center;width:40px;height:40px;background:#e9a667;color:#361b14;border-radius:12px;font-family:serif;font-size:24px;font-weight:900}.top-tools{display:flex;gap:8px}.top-tools button{background:#332820;color:#f4dec2;min-height:38px}.shell{padding-bottom:28px}.game-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,348px);gap:17px;align-items:stretch}
+.scene{min-height:700px;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:30px;border:1px solid #a377485f;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#191209bb,transparent 45%,#1e140d74 65%,#21150cca),url(assets/kitchen-1-82379e213793.webp) center / cover no-repeat,#3e2b20}
+.scene-copy{position:relative;padding:14px 5px 30px;max-width:600px;text-shadow:0 2px 15px #130b05}.location{font-size:.86rem;color:#ffe0ac;letter-spacing:.16em;margin:0 0 12px}.scene h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:900;letter-spacing:.06em;font-size:clamp(2.65rem,5.6vw,5.7rem);line-height:1.1;margin:0;color:#fff0cf}.scene-note{margin:15px 0 0;font-size:1rem;color:#fff0cf}.action-area{align-self:stretch;position:relative}.workbench{background:#241b14ef;border:1px solid #cf9d656d;padding:16px 19px;border-radius:15px;box-shadow:0 15px 36px #140b0660}.workbench#welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px}.welcome-text{display:grid;gap:5px}.welcome-text strong{font-size:1.24rem}.welcome-text span,.hint{color:var(--muted);font-size:.9rem}.primary{background:#f3b46b;border-color:#ffd59a;color:#372111}.accent{background:#645238;border-color:#b19968}.control-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.control-row [role=status]{font-size:.89rem;color:var(--muted)}.phase-panel{display:grid;gap:10px}.work-heading{display:flex;gap:8px;align-items:center;justify-content:space-between}.work-heading span{color:var(--gold);font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}.workbench h2,.workbench p{margin:0}.workbench h2{font-size:1.2rem}.workbench p{font-size:.93rem;line-height:1.5;color:var(--muted)}.track{position:relative;height:21px;border-radius:5px;background:#584333;isolation:isolate;overflow:hidden}.track i{position:absolute;inset-block:0;display:block;pointer-events:none}.track .target{left:var(--lo,42%);width:var(--band,18%);background:#8dad7799;box-shadow:inset 0 0 0 1px #b5d491;border-radius:4px}.timing{height:28px;margin-block:2px}.timing #needle{left:var(--needle,0%);width:4px;background:#ffdb9e;box-shadow:0 0 10px #ffb04b;transform:translateX(-2px)}.heat-display{display:grid;grid-template-columns:6.8rem 1fr;gap:10px;align-items:center;font-size:.86rem}.stove-heat #heat-fill{left:0;width:var(--fill,0%);background:linear-gradient(90deg,#c48143b9,#ffc277);z-index:-1}.scraps #motion-fill{left:0;width:var(--fill,0%);background:#dab87d;border-radius:4px}.burners{display:flex;gap:4px;flex-wrap:wrap}.burners button{padding-inline:.65rem}.burners button[aria-pressed=true],.ingredients button[aria-pressed=true]{background:#eac689;color:#322319;border-color:#f4d598}.workbench .hint:empty{display:none}.dish-plate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#bda57e;padding:9px;border-radius:26px;max-width:580px}.dish-plate button{background:#f1e3c9;color:#4c3626;border:1px dashed #a47d58;min-height:62px;display:grid;place-items:center;padding:4px;font-size:.88rem;min-width:0}.dish-plate small{font-size:.75rem;color:#6e4f36}.dish-plate button.has-food{background:#ffd296;border-style:solid}.result-main{display:flex;align-items:center;gap:15px}.result-main .food-art{width:82px;height:82px;flex:none}.result-main h2{margin-bottom:4px}.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0}.breakdown div{background:#483527;border:1px solid var(--edge);padding:9px;border-radius:8px}.breakdown dt{font-size:.83rem;color:var(--muted)}.breakdown dd{margin:3px 0 0;color:#ffe0a8;font-weight:750}#again{justify-self:start}
+.sidebar{background:var(--paper);color:var(--paper-ink);border:1px solid #f9eacb;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;padding:22px}.menu-head h2,.recipe-guide h2{margin:0;font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:900}.menu-head h2{font-size:1.6rem}.menu-head p{margin:5px 0 17px;color:#735540;font-size:.89rem}.recipes{display:grid;gap:9px}.recipe{display:grid;grid-template-columns:64px 1fr;gap:11px;padding:6px;text-align:left;background:#fff8e9;color:#422b1f;border-color:#d8be9f;width:100%;min-width:0;align-items:center;border-radius:11px}.recipe[aria-pressed=true]{background:#f0d1a7;border-color:#9d4f34;box-shadow:inset 0 0 0 1px #9d4f34}.recipe:disabled{opacity:.67}.recipe b,.recipe small{display:block}.recipe b{font-size:1rem}.recipe small{color:#674e3b;margin-top:3px;font-size:.8rem}.food-art{display:block;width:64px;height:64px;border-radius:7px;background:#3f2a20 url(assets/kitchen-2-c141d20f9e36.webp) var(--art-x,0%) var(--art-y,0%) / 200% 200% no-repeat}
+.recipe-guide{margin-top:20px;padding-top:17px;border-top:1px solid #ceb595}.recipe-guide h2{font-size:1.15rem}.recipe-guide ol{margin:9px 0 11px;list-style:none;padding:0;display:grid;gap:4px}.recipe-guide li{display:flex;align-items:center;gap:9px;padding:7px;border-radius:8px}.recipe-guide li[aria-current=step]{background:#e9c799}.recipe-guide li>span{font-size:.76rem;font-variant-numeric:tabular-nums;color:#805734}.recipe-guide li small{display:block;color:#654831;font-size:.8rem;margin-top:3px}.recipe-guide li strong{font-size:.93rem}.recipe-tip{font-size:.86rem;line-height:1.55;background:#ead8bb;border-radius:8px;padding:8px 10px;margin:0;color:#4e382a}.sidebar-footer{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:auto;padding-top:15px}.sidebar-footer button{background:transparent;border-color:#b49475;color:#5a3b29}.sidebar-footer span{font-size:.78rem;color:#765942}
+dialog{width:min(430px,calc(100% - 30px));border:1px solid #aa8056;border-radius:15px;background:#312419;color:var(--ink);padding:22px}dialog::backdrop{background:#0f0a07a9}dialog h2{margin:0 0 8px}dialog p{margin:0 0 15px;color:var(--muted)}
+@media(max-width:880px){.top,.shell{width:min(100% - 30px,730px)}.game-grid{grid-template-columns:1fr}.scene{min-height:550px;padding:22px}.sidebar{padding:17px}.recipes{grid-template-columns:repeat(3,minmax(0,1fr))}.recipe{grid-template-columns:48px 1fr;gap:6px}.recipe .food-art{width:48px;height:48px}}
+@media(max-width:540px){.top{height:64px}.top,.shell{width:calc(100% - 20px)}.scene{min-height:535px;padding:12px;background-position:46% 50%}.scene-copy{padding:22px 5px 26px}.scene h1{font-size:2.75rem}.top-tools button{padding-inline:.55rem}.workbench,.workbench#welcome{padding:12px}.recipes{grid-template-columns:1fr}.sidebar{padding:13px}.recipe{grid-template-columns:50px 1fr}.heat-display{grid-template-columns:5.9rem 1fr;gap:6px}.stove-controls .burners{width:100%}.game-grid{gap:11px}}
+
+.choose-link{display:none;color:var(--ink);font-size:.9rem;padding:8px;text-decoration:underline;text-underline-offset:3px}
+.chopping-board{height:74px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border:2px solid #b68351;border-radius:14px;background:repeating-linear-gradient(4deg,#a46d3c 0 3px,#9d673b 5px 8px);touch-action:none;cursor:ns-resize}
+.chopping-board::before{content:'';position:absolute;inset:4px;border:1px solid #dfb48066;border-radius:9px;pointer-events:none}
+.chopped-food{display:flex;gap:7px;align-items:center;min-height:38px}
+.chopped-food i,.pan-ring i,.plate-mark{display:inline-block;width:29px;height:32px;border-radius:45% 45% 40% 34%;border:2px solid #ffb78099;background:var(--bite,#be5036);box-shadow:inset -3px -4px 1px #4e211f38,0 2px 2px #351c17a3}
+.scene[data-dish="1"] .chopped-food i,.scene[data-dish="1"] .pan-ring i{--bite:#956a46;border-color:#d1ad7e}
+.scene[data-dish="2"] .chopped-food i,.scene[data-dish="2"] .pan-ring i{--bite:#e1b573;border-color:#ffe8b2;border-radius:6px}
+.chopped-food i:not(.is-cut){opacity:.62}.chopped-food .is-cut{height:24px;transform:rotate(-12deg)}.chopped-food .is-cut:nth-child(even){transform:rotate(10deg)}
+.knife{display:block;position:absolute;z-index:1;left:var(--blade,55%);top:8px;width:57px;height:17px;border-radius:2px 4px 12px 2px;background:linear-gradient(#faf2db,#9d99a0 55%,#e1e8e2);box-shadow:0 3px 3px #583117;transform:rotate(-15deg);pointer-events:none}
+.knife::after{content:'';position:absolute;right:-27px;top:0;width:28px;height:14px;border-radius:2px 8px 8px 2px;background:#392723}
+.pan-stage{display:grid;place-items:center;overflow:hidden;min-height:76px;padding:4px 10px;background:radial-gradient(ellipse at center,#c96f392f,transparent 62%),#37291f;border-color:#9b6f464f}
+.pan-ring{display:flex;justify-content:center;align-items:center;gap:5px;width:min(225px,85%);height:62px;border:3px solid #746059;border-radius:50%;background:radial-gradient(ellipse,#514540,#231e1a 68%);box-shadow:0 5px 5px #1f1410}
+.pan-ring i{width:19px;height:21px}.pan-ring i:nth-child(even){transform:translateY(6px) rotate(25deg)}.pan-ring i:last-child{--bite:#6d9954;border-color:#a5c078}
+.plate-mark{width:14px;height:16px;margin-inline-end:5px;vertical-align:middle;box-shadow:none}.plate-mark[data-item="1"]{--bite:#8ca45a}.plate-mark[data-item="2"]{--bite:#db9761}
+@media(max-width:880px){.choose-link{display:inline-block}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+.play-modes{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:13px 0 8px}
+.play-modes button{color:#573b2a;background:#f9eddb;border-color:#d0af8b;padding:.42rem .45rem}
+.play-modes button[aria-pressed="true"]{color:#fff1d4;background:#633d2b;border-color:#633d2b}
+.sidebar button:focus-visible{outline-color:#7f4a31}
+.order-ticket{display:grid;gap:7px;width:min(100%,340px);margin:19px 0 0;padding:10px 12px;color:#ffe9c5;background:#302016eb;border:1px solid #f3c39080;border-radius:10px;text-shadow:none}
+.order-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.order-meta span,.order-ticket p{font-size:.85rem}
+.order-ticket p{color:#ffe0b2;margin:0;line-height:1.45}
+.order-ticket progress{border:0;width:100%;height:5px;display:block;appearance:none;background:#53392a;border-radius:4px;overflow:hidden}
+.order-ticket progress::-webkit-progress-bar{background:#53392a}
+.order-ticket progress::-webkit-progress-value{background:#efb578}
+.order-ticket progress::-moz-progress-bar{background:#efb578}
+.order-ticket[data-urgent="true"] strong{color:#ff9d78}
+.shift-menu,.closing-orders{display:grid;gap:7px;list-style:none;margin:0;padding:0}
+.shift-menu li{padding:8px 10px;border:1px solid #d9bd99;border-radius:8px;background:#fff6e5}
+.shift-menu li[aria-current="step"]{background:#f0d1a7;border-color:#9d4f34}
+.shift-menu li span,.shift-menu li strong{display:block}
+.shift-menu li span{margin-top:3px;color:#79543f;font-size:.82rem}
+.closing-orders li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:#493528}
+.closing-orders li span{color:#efd6b5;text-align:right}
+#plate-plan{color:#f4cb92}
+.ingredients button{touch-action:none}
+.dish-plate button{touch-action:manipulation}
+.dish-plate button.is-target{outline:2px solid #8a4a27;outline-offset:-4px}
+.ingredient-ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-110%);font-size:.85rem;font-weight:700;background:#f0c890;color:#3b2b21;border-radius:8px;padding:8px 12px;box-shadow:0 4px 13px #1b0c06a6}
+@media(max-width:540px){.scene-copy:has(.order-ticket:not([hidden])){padding-top:12px;padding-bottom:13px}.order-ticket{margin-top:10px}.scene-copy:has(.order-ticket:not([hidden])) h1{font-size:2.1rem}}
+.play-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.play-modes button{font-size:.84rem}
+.recipes{max-height:384px;overflow:auto;padding:2px 5px 4px 2px;overscroll-behavior:contain}
+#counter-menu-label,.seasoning label{display:grid;gap:4px;color:#f6d5a4;font-size:.83rem}
+#counter-menu,.seasoning select{min-height:36px;padding:3px 7px;border:1px solid #aa825d;border-radius:7px;color:#fff0d3;background:#503928;font:inherit}
+.seasoning{display:flex;gap:8px;flex-wrap:wrap}
+.seasoning label{grid-template-columns:auto auto;align-items:center;gap:6px}
+#counter-idle p{margin-top:5px}
+.front-desk{position:relative;z-index:4;margin-bottom:14px;padding:12px 14px;background:#32251d;border:1px solid #bd8a547d;border-radius:13px;box-shadow:0 6px 22px #1a100b5f}
+.front-desk header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px;align-items:baseline}
+.front-desk header>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.front-desk h2{margin:0;font-size:1.1rem;color:#ffe0aa}
+.front-desk header span,.front-desk header p{color:#e8cdaa;font-size:.83rem;margin:0}
+.guest-lane{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.guest-card{border:1px solid #8b694c;border-radius:9px;padding:7px;background:#463125;min-width:0;display:grid;gap:5px}
+.guest-card[data-focused="true"]{border-color:#ffc381;background:#5d412c}
+.guest-card[data-urgent="true"] .guest-time{color:#ffad8e}
+.guest-identity{display:flex;align-items:center;gap:7px}
+.guest-face{width:34px;height:34px;flex:none;border-radius:8px;background:#82654c url(assets/kitchen-3-3d184baa561c.webp) var(--guest-x,0%) var(--guest-y,0%) / 300% 200% no-repeat}
+.guest-identity b,.guest-dish{display:block;font-size:.83rem}
+.guest-identity small,.guest-request{display:block;color:#f0d5af;font-size:.73rem}
+.guest-request{margin:0;min-height:1em}
+.guest-meta{display:flex;justify-content:space-between;gap:4px;font-size:.75rem;color:#edcfaa;white-space:nowrap}
+.guest-time{font-variant-numeric:tabular-nums}
+.guest-card progress{width:100%;height:5px;border:0;accent-color:#efae75}
+.guest-action{min-height:35px;padding:4px 6px;background:#754c32;font-size:.82rem}
+.guest-card[data-status="pending"]{opacity:.58;border-style:dashed}
+body:has(#front-desk:not([hidden])) .scene{min-height:548px}
+body:has(#front-desk:not([hidden])) .scene-copy{padding-top:7px;padding-bottom:10px}
+body:has(#front-desk:not([hidden])) .scene h1{font-size:clamp(2.1rem,4.2vw,3.6rem)}
+.food-art[data-sheet="expanded"]{background-image:url(assets/kitchen-4-d332f31b3573.webp);background-size:400% 300%}
+@media(max-width:880px){.guest-lane{display:flex;overflow:auto;scroll-snap-type:x proximity;padding:1px 2px 4px}.guest-card{flex:0 0 159px;scroll-snap-align:start}.front-desk{position:sticky;top:0;padding:7px;margin-bottom:8px}.front-desk header{margin-bottom:5px}.front-desk header p{display:none}.recipes{max-height:374px}.front-desk~.game-grid .workbench button{scroll-margin-top:195px}}
+@media(max-width:540px){.recipes{grid-template-columns:repeat(2,minmax(0,1fr));max-height:300px;gap:6px}.recipe{grid-template-columns:34px minmax(0,1fr);padding:4px}.recipe .food-art{width:34px;height:34px}.recipe b{font-size:.82rem;overflow-wrap:anywhere}.recipe small{font-size:.69rem}.play-modes button{padding-inline:.25rem}}
+@media(max-width:880px){.front-desk header p{display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+.embedded-kitchen .top,.embedded-kitchen .shell{width:calc(100% - 20px)}
+.embedded-kitchen .top{height:57px}
+.embedded-kitchen .seal{width:32px;height:32px;font-size:20px}
+.embedded-kitchen .shell{padding-bottom:12px}
+.embedded-kitchen .scene{min-height:570px}
+@media(max-width:540px){.embedded-kitchen .scene{min-height:470px}.embedded-kitchen .top-tools button{min-height:36px}}
+
+/* Interaction accents stay above existing artwork without intercepting input. */
+:where(button, .photo-action, .download-link, .top-label, summary) {
+  --motion-ink: #568942;
+  --motion-wash: #aac97d;
+}
+:where(.primary, .dish-bar button, .rest-dark, .rest-start, .stall-primary, .nav-accent) {
+  --motion-ink: #f0ffc5;
+  --motion-wash: #d1e698;
+}
+.search button {
+  --motion-ink: #326345;
+  --motion-wash: #f5ffcb;
+}
+.filters button[aria-pressed="true"] {
+  --motion-ink: #ecffbc;
+  --motion-wash: #c3df87;
+}
+.embedded-kitchen :where(button) {
+  --motion-ink: #ffd18c;
+  --motion-wash: #e5aa75;
+}
+.embedded-kitchen :where(.primary, .recipe, .dish-plate button) {
+  --motion-ink: #89562c;
+  --motion-wash: #ffdfab;
+}
+
+.topbar {
+  background: #fffffff0;
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+.topbar .top-label {
+  position: relative;
+  padding-block: 3px;
+}
+.topbar .top-label::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6b9a52, #c0d998);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.topbar .top-label:is(:hover, :focus-visible, [aria-current="location"]) {
+  color: var(--forest);
+}
+.topbar .top-label:is(:hover, :focus-visible, [aria-current="location"])::after {
+  transform: scaleX(1);
+}
+
+.hero {
+  overflow: clip;
+}
+.hero-copy {
+  position: relative;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 34% 0 0 43%;
+  pointer-events: none;
+  color: #e5f6a5;
+  background: repeating-radial-gradient(ellipse at 84% 87%, transparent 0 10px, #e5f6a55e 10px 11px, transparent 12px 17px);
+  mask-image: radial-gradient(ellipse at 79% 76%, #000 0, #000b 37%, transparent 70%);
+  transform: rotate(-12deg);
+  opacity: .4;
+}
+.search:focus-within {
+  outline: 2px solid #d8ec9eb0;
+  outline-offset: 4px;
+}
+.energy {
+  background: linear-gradient(110deg, #edf4e2, #e8f0dd 74%, #eff6e5);
+  font-variant-numeric: tabular-nums;
+}
+#energy {
+  display: inline-block;
+}
+.motion-host {
+  position: relative;
+}
+.motion-layer {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.motion-rings {
+  position: absolute;
+  left: var(--tap-x);
+  top: var(--tap-y);
+  width: var(--tap-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(ellipse at center, transparent 0 7%, color-mix(in srgb, var(--motion-ink) 65%, transparent) 8% 8.6%, transparent 9.5% 13%),
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--motion-wash) 65%, transparent), transparent 64%);
+  mask-image: radial-gradient(ellipse at center, #000 24%, #000b 52%, transparent 71%);
+  transform: translate(-50%, -50%) rotate(-13deg) scale(.06, .04);
+  animation: shike-rings 620ms cubic-bezier(.17,.7,.25,1) both;
+}
+.motion-glint {
+  position: absolute;
+  inset: 0 -48%;
+  background: linear-gradient(115deg, transparent 41%, color-mix(in srgb, var(--motion-wash) 55%, transparent) 49%, transparent 57%);
+  animation: shike-current 500ms ease-out both;
+}
+@keyframes shike-rings {
+  0% { opacity: .9; transform: translate(-50%, -50%) rotate(-13deg) scale(.06, .04); }
+  62% { opacity: .63; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(9deg) scale(1.1, .86); }
+}
+@keyframes shike-current {
+  from { opacity: .48; transform: translateX(-37%); }
+  to { opacity: 0; transform: translateX(38%); }
+}
+@keyframes shike-title-in {
+  from { opacity: .55; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shike-contours-in {
+  from { opacity: 0; transform: translateX(9%) rotate(-16deg); }
+  to { opacity: .4; transform: translateX(0) rotate(-12deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: shike-title-in 400ms cubic-bezier(.22,.75,.26,1) both; }
+  .hero::before { animation: shike-contours-in 850ms ease-out both; }
+  .topbar .top-label::after { transition: transform .22s cubic-bezier(.22,.75,.26,1); }
+  .bar-fill { transform-origin: left center; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .arcade-choice .arcade-cover { transition: filter 220ms ease; }
+  .arcade-choice:hover .arcade-cover { filter: saturate(1.18) brightness(1.10); }
+  .food-card .dish-photo { transition: scale 220ms cubic-bezier(.22,.75,.26,1); }
+  .food-card:hover .dish-photo { scale: 1.045; }
+}
+@media (max-width: 660px) {
+  .hero::before { inset: 38% 0 0 33%; opacity: .3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-layer { display: none; }
+  .hero-copy, .hero::before, .bar-fill { animation: none; transition: none; }
+}
+</style>
+<style id="kitchen-mobile">
+.kitchen-details > summary { display: none; }
+.kitchen-details { display: contents; }
+@media (max-width: 760px) {
+  .embedded-kitchen .shell, .embedded-kitchen .top { width: calc(100% - 14px); }
+  .embedded-kitchen .top { height: 44px; font-size: .87rem; }
+  .embedded-kitchen .brand { font-size: .95rem; letter-spacing: .06em; }
+  .embedded-kitchen .seal { width: 28px; height: 28px; }
+  .embedded-kitchen .top-tools button { min-height: 38px; }
+  .embedded-kitchen .game-grid { gap: 6px; }
+  .embedded-kitchen .menu-head { margin: 0 0 5px; padding: 0; }
+  .embedded-kitchen .menu-head h2, .embedded-kitchen .menu-head p { display: none; }
+  .embedded-kitchen .play-modes { margin: 0; gap: 4px; }
+  .embedded-kitchen .play-modes button { min-height: 41px; padding: 3px; }
+  .embedded-kitchen body[data-kitchen-phase]:not([data-kitchen-phase="welcome"]):not([data-kitchen-phase="result"]) .menu-head { display: none; }
+  .embedded-kitchen body .scene, .embedded-kitchen body:has(#front-desk:not([hidden])) .scene {
+    min-height: 0;
+    padding: 6px;
+    border-radius: 12px;
+  }
+  .embedded-kitchen .scene-copy, .embedded-kitchen body:has(#front-desk:not([hidden])) .scene-copy { padding: 5px 5px 7px; }
+  .embedded-kitchen .scene h1, .embedded-kitchen body:has(#front-desk:not([hidden])) .scene h1 { font-size: 1.23rem; }
+  .embedded-kitchen body[data-kitchen-phase="welcome"] .scene { min-height: min(285px, 45svh); }
+  .embedded-kitchen body[data-kitchen-phase="welcome"] .scene-copy { padding: 12px 6px; }
+  .embedded-kitchen body[data-kitchen-phase="welcome"] .scene h1 { font-size: 2rem; }
+  .embedded-kitchen :is(.scene-note, .location) { margin: 3px 0; font-size: .77rem; }
+  .embedded-kitchen body[data-kitchen-phase]:not([data-kitchen-phase="welcome"]) .location,
+  .embedded-kitchen body[data-kitchen-phase]:not([data-kitchen-phase="welcome"]) .scene-note { display: none; }
+  .embedded-kitchen .order-ticket { margin: 4px 0 0; padding: 4px 7px; font-size: .78rem; }
+  .embedded-kitchen .order-ticket p { margin: 2px 0; }
+  .embedded-kitchen .front-desk { margin-bottom: 5px; }
+  .embedded-kitchen .front-desk header { gap: 0 5px; margin-bottom: 3px; }
+  .embedded-kitchen .front-desk header p { font-size: .72rem; }
+  .embedded-kitchen .front-desk h2 { font-size: .91rem; }
+  .embedded-kitchen .front-desk header span { font-size: .73rem; }
+  .embedded-kitchen .guest-lane { gap: 4px; padding-bottom: 3px; }
+  .embedded-kitchen .guest-card { flex-basis: 134px; padding: 4px; gap: 2px; }
+  .embedded-kitchen .guest-card[data-status="pending"] { flex-basis: 76px; }
+  .embedded-kitchen .guest-card .guest-face { width: 24px; height: 24px; }
+  .embedded-kitchen .guest-identity small { display: none; }
+  .embedded-kitchen .guest-action { min-height: 38px; }
+  .embedded-kitchen .workbench { padding: 7px; border-radius: 10px; }
+  .embedded-kitchen .workbench h2 { font-size: 1rem; }
+  .embedded-kitchen .phase-panel p { margin: 3px 0 5px; font-size: .8rem; }
+  .embedded-kitchen .phase-panel .control-row { gap: 4px; margin-top: 5px; }
+  .embedded-kitchen .phase-panel :is(button,.burners button) { min-height: 40px; padding: 4px 6px; }
+  .embedded-kitchen .stove-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .embedded-kitchen .burners { grid-column: 1/-1; }
+  .embedded-kitchen .sidebar { border-radius: 10px; padding: 4px 8px; }
+  .embedded-kitchen .kitchen-details { display: block; }
+  .embedded-kitchen .kitchen-details > summary { display: list-item; padding-block: 7px; cursor: pointer; }
+  .embedded-kitchen .sidebar-footer { margin-top: 5px; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  .embedded-kitchen .guest-card, .embedded-kitchen .front-desk header { line-height: 1.25; }
+  .embedded-kitchen .guest-action { min-height: 35px; }
+  .embedded-kitchen .front-desk header, .embedded-kitchen .guest-lane { gap: 2px; }
+  .embedded-kitchen .chopping-board { height: 48px; }
+  .embedded-kitchen .pan-stage { min-height: 51px; }
+  .embedded-kitchen .pan-ring { height: 44px; }
+  .embedded-kitchen .phase-panel .track { margin-block: 4px; }
+  .embedded-kitchen #prep-track { height: 20px; }
+  .embedded-kitchen .phase-panel .work-heading { gap: 3px; }
+  .embedded-kitchen .heat-display { margin-block: 3px; }
+}
+</style>
+<style id="daily-mode-layout">
+.play-modes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.play-modes #mode-daily { color: #ffe1a5; border-color: #ba8c56; }
+.play-modes #mode-daily[aria-pressed="true"] { background: #704724; border-color: #f3c37d; color: #fff4d4; }
+#daily-info { display: block; margin-top: 4px; color: #ffdfa4; font-size: .8rem; }
+#daily-info[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#main"><span class="seal" aria-hidden="true">灶</span><span>雨夜小灶</span></a>
+  <div class="top-tools"><button id="sound" type="button" aria-pressed="false">声音关</button><button id="pause" type="button" disabled>暂停</button></div>
+</header>
+<main id="main" class="shell">
+  <section id="front-desk" class="front-desk" aria-labelledby="counter-title" hidden>
+    <header><div><h2 id="counter-title">前台等位</h2><span id="front-score"></span></div><p id="front-message" role="status"></p></header>
+    <div id="guest-lane" class="guest-lane" aria-label="等候与出餐订单"></div>
+  </section>
+  <div class="game-grid">
+    <section class="scene" aria-labelledby="scene-title">
+      <div class="scene-copy">
+        <p class="location" id="location">雨夜家常菜</p>
+        <h1 id="scene-title">雨夜小灶</h1>
+        <p class="scene-note" id="scene-note">选一道菜，从备料做到上桌。</p>
+        <div class="order-ticket" id="order-ticket" hidden>
+          <div class="order-meta"><span id="order-number"></span><strong id="order-time"></strong></div>
+          <p id="order-request"></p>
+          <progress id="order-progress" aria-label="这单的剩余时间"></progress>
+        </div>
+      </div>
+      <div class="action-area">
+        <section class="workbench" id="welcome">
+          <div class="welcome-text"><label id="counter-menu-label" hidden>今晚菜单
+            <select id="counter-menu"><option value="0">街坊晚餐</option><option value="1">灶台家常</option><option value="2">夜宵收尾</option></select>
+          </label><strong id="welcome-dish">番茄炒蛋</strong><span id="welcome-description">酸甜番茄裹着嫩滑炒蛋。</span><small id="daily-info" hidden></small></div>
+          <div class="control-row"><a class="choose-link" id="choose-recipe" href="#menu-title">选菜和玩法</a><button id="start" class="primary" type="button">开始做菜</button></div>
+        </section>
+        <section id="counter-idle" class="workbench" hidden><h2>后厨待命</h2><p>在前台接单后，点「开做」。同一时间最多做三道菜。</p></section>
+        <section class="workbench phase-panel" id="prep" aria-labelledby="prep-title" hidden>
+          <div class="work-heading"><h2 id="prep-title">切分备料</h2><span id="prep-count"></span></div>
+          <p id="prep-instruction"></p>
+          <div id="chopping-board" class="chopping-board" aria-hidden="true"><div id="chopped-food" class="chopped-food"></div><i id="knife" class="knife"></i></div>
+          <div id="prep-track" class="track timing" aria-hidden="true"><i class="target"></i><i id="needle"></i></div>
+          <div class="control-row"><button id="cut" type="button" class="primary">落刀</button><button id="to-cook" type="button" class="primary" hidden>移到灶台</button><span id="prep-status" role="status"></span></div>
+        </section>
+        <section class="workbench phase-panel" id="cook" aria-labelledby="cook-title" hidden>
+          <div class="work-heading"><h2 id="cook-title">控火烹调</h2><span id="cooking-progress">熟度 0%</span></div>
+          <p id="cook-instruction"></p>
+          <button id="pan" class="pan-stage" type="button" aria-label="点击锅面翻动"><span class="pan-ring" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+          <div class="heat-display"><span id="heat-label">锅温 36</span><div class="track stove-heat" aria-hidden="true"><i class="target"></i><i id="heat-fill"></i></div></div>
+          <div class="heat-display"><span id="motion-label"></span><div class="track scraps" aria-hidden="true"><i id="motion-fill"></i></div></div>
+          <div class="control-row stove-controls">
+            <div class="burners" role="group" aria-label="调节火力"><button type="button" data-heat="0" aria-pressed="false">离火</button><button type="button" data-heat="1" aria-pressed="false">小火</button><button type="button" data-heat="2" aria-pressed="true">中火</button><button type="button" data-heat="3" aria-pressed="false">大火</button></div>
+            <button id="toss" type="button" class="accent">翻动</button>
+            <button id="to-plate" type="button" class="primary" disabled>出锅</button>
+          </div>
+          <span id="cook-status" role="status" class="hint"></span>
+        </section>
+        <section class="workbench phase-panel" id="plating" aria-labelledby="plate-title" hidden>
+          <div class="work-heading"><h2 id="plate-title">上桌摆盘</h2><span id="plate-count">0 / 3</span></div>
+          <p>把食材拖到盘里，或先选食材再点位置。</p>
+          <p id="plate-plan"></p>
+          <div class="control-row ingredients" id="ingredients" role="group" aria-label="选择装盘的食材"></div>
+          <div class="dish-plate" id="plate" role="group" aria-label="摆盘位置"></div>
+          <div class="seasoning" id="seasoning" hidden>
+            <label>咸度<select id="order-salt"><option value="light">少盐</option><option value="normal">正常盐</option><option value="savory">偏咸</option></select></label>
+            <label>辣度<select id="order-spice"><option value="none">不辣</option><option value="mild">微辣</option><option value="hot">加辣</option></select></label>
+          </div>
+          <div class="control-row"><button id="finish" type="button" class="primary" disabled>端上桌</button><span id="plate-status" role="status"></span></div>
+        </section>
+        <section class="workbench phase-panel" id="result" aria-labelledby="result-title" hidden>
+          <div class="result-main"><div id="result-art" class="food-art"></div><div><h2 id="result-title">上桌了</h2><p id="result-summary"></p><p id="record" role="status"></p></div></div>
+          <dl class="breakdown" id="breakdown"></dl>
+          <button id="again" class="primary" type="button">再做一局</button>
+        </section>
+        <section class="workbench phase-panel" id="closing" aria-labelledby="closing-title" hidden>
+          <div class="work-heading"><h2 id="closing-title">雨夜打烊</h2><span id="closing-count"></span></div>
+          <ol id="closing-orders" class="closing-orders"></ol>
+          <p id="closing-summary" role="status"></p>
+          <div class="control-row"><button id="new-shift" type="button" class="primary">再接三单</button><button id="back-practice" type="button">回到自由练习</button></div>
+        </section>
+      </div>
+    </section>
+    <aside class="sidebar">
+      <div class="menu-head">
+        <h2 id="menu-title">今晚的菜单</h2>
+        <div class="play-modes" role="group" aria-label="选择玩法">
+          <button id="mode-practice" type="button" aria-pressed="true">自由练习</button><button id="mode-shift" type="button" aria-pressed="false">雨夜接单</button><button id="mode-counter" type="button" aria-pressed="false">前台营业</button><button id="mode-daily" type="button" aria-pressed="false">每日挑战</button>
+        </div>
+        <p id="menu-note">选一道菜开始</p>
+      </div>
+      <details class="kitchen-details" open>
+      <summary>菜谱与玩法</summary>
+      <div id="recipes" class="recipes" tabindex="0" role="group" aria-label="选择菜谱"></div>
+      <ol id="shift-menu" class="shift-menu" aria-label="今晚的订单" hidden></ol>
+      <section class="recipe-guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">锅边笔记</h2>
+        <ol id="steps">
+          <li><span>01</span><div><strong>切分备料</strong><small>指针进入区间时落刀</small></div></li>
+          <li><span>02</span><div><strong>控火烹调</strong><small>保持合适锅温，及时翻动</small></div></li>
+          <li><span>03</span><div><strong>上桌摆盘</strong><small>按这道菜的搭配摆放</small></div></li>
+        </ol>
+        <p id="recipe-tip" class="recipe-tip"></p>
+      </section>
+      <footer class="sidebar-footer"><button id="reset" type="button" disabled>重置本局</button><span>空格落刀或翻动</span></footer>
+      </details>
+    </aside>
+  </div>
+</main>
+<dialog id="pause-dialog" aria-labelledby="pause-title">
+  <h2 id="pause-title">小灶歇一歇</h2><p>指针、锅温、熟度和订单计时都已暂停。</p><div class="control-row"><button id="resume" class="primary" type="button">继续做菜</button><button id="restart-from-pause" type="button">重置本局</button></div>
+</dialog>
+<script>function makeRandom(source = Math.random) {
+  function integer(min, max) {
+    return min + Math.floor(source() * (max - min + 1));
+  }
+
+  function pick(items) {
+    return items[integer(0, items.length - 1)];
+  }
+
+  function shuffle(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = integer(0, i);
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  return { integer, pick, shuffle };
+}
+const gameRandom = { ...makeRandom(), create: makeRandom };
+
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  const extraRecipes = [
+    ['蒜泥拍黄瓜','凉拌','拍开黄瓜',3,[.30,.64],1.55,[0,0],7,'拌匀',.06,['黄瓜','蒜泥','香醋']],
+    ['酸辣土豆丝','大火快炒','切土豆丝',5,[.41,.60],1.35,[67,87],12,'快速翻炒',.14,['土豆丝','青椒丝','香醋']],
+    ['葱花蛋炒饭','中火翻炒','切葱花',4,[.35,.61],1.45,[60,79],14,'拨散米饭',.11,['炒饭','碎蛋','葱花']],
+    ['蒜香小青菜','大火快炒','分切青菜',3,[.33,.63],1.53,[68,88],11,'翻炒菜叶',.12,['青菜','蒜片','芝麻']],
+    ['红烧茄子','小火收汁','切茄子块',4,[.38,.63],1.49,[55,76],17,'翻拌酱汁',.12,['茄子','酱汁','葱花']],
+    ['小葱拌豆腐','凉拌','切豆腐丁',4,[.37,.62],1.43,[0,0],7,'轻轻拌匀',.06,['嫩豆腐','葱花','香油']],
+    ['姜葱蒸鱼','蒸制','切姜丝',4,[.40,.60],1.50,[63,83],17,'揭盖排汽',.08,['蒸鱼','姜丝','葱丝']],
+    ['可乐鸡翅','中火焖烧','给鸡翅划刀',5,[.39,.59],1.38,[57,77],19,'翻面收汁',.13,['鸡翅','酱汁','芝麻']],
+    ['彩椒炒牛肉','大火快炒','逆纹切牛肉',6,[.42,.61],1.28,[70,91],14,'快速翻锅',.15,['牛肉','彩椒','葱段']],
+    ['荷兰豆炒虾仁','大火快炒','切配菜',4,[.39,.62],1.45,[69,87],13,'翻炒虾仁',.12,['虾仁','荷兰豆','蒜片']],
+    ['猪肉蒸饺','蒸制','切碎葱姜',5,[.39,.62],1.44,[64,84],17,'揭盖排汽',.08,['蒸饺','蘸醋','姜丝']],
+    ['葱油拌面','收汁拌面','切葱段',4,[.36,.63],1.48,[52,74],13,'拌匀葱油',.11,['面条','葱油','炸葱']]
+  ].map(([name, subtitle, prep, cuts, cutZone, tempo, heat, cookTime, flip, motion, ingredients]) => ({
+    name, subtitle, prep, cuts, cutZone, tempo, heat, cookTime, flip, motion, ingredients,
+    method: subtitle === '凉拌' ? 'cold' : subtitle === '蒸制' ? 'steam' : 'hot',
+    description: ingredients.join('、') + ' · ' + subtitle,
+    tip: '摆盘时把' + ingredients[0] + '放盘心，' + ingredients[1] + '摆上沿，' + ingredients[2] + '留在下沿。'
+  }));
+
+
+  const recipes = [
+    {
+      name: '番茄炒蛋', subtitle: '柔火快炒', description: '酸甜番茄裹着嫩滑炒蛋。',
+      prep: '切番茄', cuts: 4, cutZone: [.36, .61], tempo: 1.62,
+      heat: [54, 73], cookTime: 13, flip: '轻轻翻拌', motion: 0.104,
+      ingredients: ['番茄炒蛋', '葱花', '番茄片'],
+      tip: '炒蛋适合温和的锅温。装盘时炒蛋放中间，葱花撒上沿，番茄片留在下沿。'
+    },
+    {
+      name: '葱香香菇饭', subtitle: '中火收汁', description: '炖香的菇片拌进米饭，留一点酱香。',
+      prep: '切香菇', cuts: 5, cutZone: [.40, .60], tempo: 1.42,
+      heat: [63, 79], cookTime: 16, flip: '翻拌收汁', motion: 0.115,
+      ingredients: ['米饭', '入味香菇', '葱丝'],
+      tip: '锅温上来后转中火，边收汁边翻拌。米饭放中间，香菇铺上沿，葱丝点在下沿。'
+    },
+    {
+      name: '葱油煎豆腐', subtitle: '热锅慢煎', description: '豆腐煎出金边，少许葱油提香。',
+      prep: '切豆腐', cuts: 6, cutZone: [.44, .62], tempo: 1.3,
+      heat: [68, 86], cookTime: 17, flip: '翻面', motion: 0.126,
+      ingredients: ['煎豆腐', '葱油', '小葱'],
+      tip: '先把锅烧热，升得太快就转中火。豆腐在中间，葱油淋上沿，小葱放下沿。'
+    },
+    ...extraRecipes
+  ];
+
+  const positions = ['盘心', '上沿', '下沿'];
+  const practicePlate = [0, 1, 2];
+  const shiftOrderCount = 3;
+  const steps = [...get('steps').children];
+  const scenes = ['welcome', 'prep', 'cook', 'plating', 'result', 'closing', 'counter-idle'];
+  const burners = [...document.querySelectorAll('[data-heat]')];
+  const scoreKey = 'yuye-kitchen-best-v1';
+  const shiftKey = 'yuye-kitchen-shift-v1';
+  let scores = Array(recipes.length).fill(0);
+  let shiftBest = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(scoreKey));
+    if (Array.isArray(saved)) scores = scores.map((score, index) => Number.isInteger(saved[index]) ? clamp(saved[index], 0, 100) : score);
+    const savedShift = Number(localStorage.getItem(shiftKey));
+    if (Number.isInteger(savedShift)) shiftBest = clamp(savedShift, 0, 300);
+  } catch {}
+  let recipeIndex = 0;
+  let phase = 'welcome';
+  let state = null;
+  let mode = 'practice';
+  let shift = null;
+  let counter = null;
+  let lastFrame = 0;
+  let paused = false;
+  let sound = false;
+  let audioContext;
+
+  const currentRecipe = () => recipes[recipeIndex];
+  const currentOrder = () => shift ? shift.orders[shift.results.length] : activeGuest()?.order;
+  const activePhase = () => ['prep', 'cook', 'plating'].includes(phase);
+  const finishRange = () => currentOrder()?.finish ?? [96, 105];
+
+  function platingPlan() {
+    const recipe = currentRecipe();
+    return (currentOrder()?.plate ?? practicePlate).map((ingredient, index) =>
+      positions[index] + '放' + recipe.ingredients[ingredient]).join(' · ');
+  }
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function artwork(node, index) {
+    const expanded = index >= 3;
+    node.dataset.sheet = expanded ? 'expanded' : 'original';
+    const tile = expanded ? index - 3 : index;
+    const columns = expanded ? 4 : 2;
+    const rows = expanded ? 3 : 2;
+    node.style.setProperty('--art-x', (tile % columns * 100 / (columns - 1)) + '%');
+    node.style.setProperty('--art-y', (Math.floor(tile / columns) * 100 / (rows - 1)) + '%');
+  }
+
+  function chime(frequency, length = .12) {
+    if (!sound) return;
+    try {
+      audioContext ??= new AudioContext();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      const now = audioContext.currentTime;
+      const osc = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = frequency;
+      volume.gain.setValueAtTime(.0001, now);
+      volume.gain.exponentialRampToValueAtTime(.055, now + .016);
+      volume.gain.exponentialRampToValueAtTime(.0001, now + length);
+      osc.connect(volume).connect(audioContext.destination);
+      osc.start(now);
+      osc.stop(now + length + .02);
+    } catch {}
+  }
+
+  const cards = recipes.map((recipe, index) => {
+    const card = make('button', 'recipe');
+    card.type = 'button';
+    const art = make('span', 'food-art');
+    art.setAttribute('aria-hidden', 'true');
+    artwork(art, index);
+    const words = make('span');
+    const mark = make('small');
+    words.append(make('b', '', recipe.name), mark);
+    card.append(art, words);
+    card.addEventListener('click', () => {
+      if (mode !== 'practice' || activePhase()) return;
+      recipeIndex = index;
+      renderWelcome();
+      if (matchMedia('(max-width: 880px)').matches) get('scene-title').scrollIntoView({ block: 'start' });
+      chime(330);
+    });
+    get('recipes').append(card);
+    return { card, mark };
+  });
+
+  const orderRows = Array.from({ length: shiftOrderCount }, (_, index) => {
+    const item = make('li');
+    const label = make('strong', '', '第 ' + (index + 1) + ' 单');
+    const stateLabel = make('span');
+    item.append(label, stateLabel);
+    get('shift-menu').append(item);
+    return { item, label, stateLabel };
+  });
+
+  function renderOrderTime() {
+    const ticket = get('order-ticket');
+    ticket.hidden = !(mode === 'shift' && activePhase());
+    if (ticket.hidden) return;
+    const left = Math.ceil(state.remaining);
+    const timer = get('order-time');
+    const clock = '0:' + String(left).padStart(2, '0');
+    if (timer.textContent === clock) return;
+    timer.textContent = clock;
+    const meter = get('order-progress');
+    meter.value = state.remaining;
+    ticket.dataset.urgent = String(left <= 10);
+  }
+
+  const dailyKey = 'yuye-kitchen-daily-best-v1';
+  const challengeClock = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+
+  function challengeDay() {
+    const parts = challengeClock.formatToParts(new Date());
+    return ['year','month','day'].map(type => parts.find(part => part.type === type).value).join('-');
+  }
+
+  function challengeRandom(day) {
+    let seed = Number(day.replaceAll('-', '')) >>> 0;
+    // Mulberry32 keeps the order, tastes and arrival schedule repeatable for each calendar day.
+    return gameRandom.create(() => {
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      let mixed = Math.imul(seed ^ (seed >>> 15), seed | 1);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    });
+  }
+
+  function dailyScores() {
+    try {
+      const scores = JSON.parse(localStorage.getItem(dailyKey));
+      if (scores && typeof scores === 'object' && !Array.isArray(scores)) return scores;
+    } catch {}
+    return {};
+  }
+
+  function describeDaily() {
+    const day = challengeDay();
+    const best = dailyScores()[day];
+    get('daily-info').textContent = day + ' · 每天按北京时间更新 · ' +
+      (Number.isInteger(best) ? '今日最高 ' + best + ' 分' : '今日尚无纪录');
+  }
+
+  function saveDailyScore(day, total) {
+    const scores = dailyScores();
+    const prior = Number.isInteger(scores[day]) ? clamp(scores[day],0,500) : 0;
+    const next = Math.max(total,prior);
+    scores[day] = next;
+    try { localStorage.setItem(dailyKey,JSON.stringify(scores)); } catch {}
+    return next;
+  }
+
+  function renderMode() {
+    const timed = mode === 'shift';
+    get('mode-practice').setAttribute('aria-pressed', String(mode === 'practice'));
+    get('mode-shift').setAttribute('aria-pressed', String(timed));
+    get('mode-counter').setAttribute('aria-pressed', String(mode === 'counter'));
+    get('mode-daily').setAttribute('aria-pressed', String(mode === 'daily'));
+    const locked = activePhase() || runningCounter() || Boolean(shift && phase === 'result');
+    for (const id of ['mode-practice', 'mode-shift', 'mode-counter', 'mode-daily']) get(id).disabled = locked;
+    get('recipes').hidden = mode !== 'practice';
+    get('counter-menu-label').hidden = mode !== 'counter';
+    get('daily-info').hidden = mode !== 'daily';
+    get('front-desk').hidden = !runningCounter();
+    get('shift-menu').hidden = !timed;
+    get('choose-recipe').textContent = timed ? '选择玩法' : '选菜和玩法';
+    get('menu-note').textContent = mode === 'daily' ? '今日固定菜单与客人' : mode === 'counter' ? '15 道菜，每轮抽五道' : timed
+      ? (shiftBest ? '三单最高 ' + shiftBest + ' 分' : '每轮三单，按订单要求出餐')
+      : activePhase() ? '正在做 ' + currentRecipe().name : phase === 'result' ? '可换一道菜再做' : '选一道菜开始';
+    for (const [index, { item, label, stateLabel }] of orderRows.entries()) {
+      const order = shift?.orders[index];
+      label.textContent = order ? recipes[order.recipe].name : '第 ' + (index + 1) + ' 单';
+      const result = shift?.results[index];
+      if (shift?.results.length === index && activePhase()) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      stateLabel.textContent = result ? (result.total === null ? '超时' : result.total + ' 分')
+        : order ? order.guest + ' · ' + order.seconds + ' 秒' : '开局随机抽取';
+    }
+    renderOrderTime();
+  }
+
+  function setPhase(next, focus) {
+    phase = next;
+    document.body.dataset.kitchenPhase = next;
+    if (next !== 'welcome' && next !== 'result' && matchMedia('(max-width: 760px)').matches) {
+      document.querySelector('.kitchen-details').open = false;
+    }
+    clearPlateDrag();
+    const guest = activeGuest();
+    if (guest && activePhase()) guest.stage = phase;
+    for (const scene of scenes) get(scene).hidden = phase !== scene;
+    const active = activePhase();
+    const step = ['prep', 'cook', 'plating'].indexOf(phase);
+    for (const [index, item] of steps.entries()) {
+      if (index === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    }
+    const recipe = currentRecipe();
+    document.querySelector('.scene').dataset.dish = recipeIndex;
+    get('scene-title').textContent = ['welcome', 'closing', 'counter-idle'].includes(phase) ? '雨夜小灶' : recipe.name;
+    get('scene-note').textContent = phase === 'welcome'
+      ? (mode === 'daily' ? '同一天，和同一批客人再比一局。' : mode === 'counter' ? '前台点单与后厨同时营业。' : mode === 'shift' ? '三位客人，三道家常菜。' : '选一道菜，从备料做到上桌。')
+      : phase === 'closing' ? '今晚的订单已结算。' : phase === 'counter-idle' ? '看前台，选择下一张订单。' : recipe.description;
+    get('location').textContent = active ? ['砧板', '灶台', '餐桌'][step] : phase === 'result' ? '今晚做得怎么样' : '雨夜家常菜';
+    get('pause').disabled = !active && !runningCounter();
+    get('reset').disabled = phase === 'welcome';
+    for (const [index, { card, mark }] of cards.entries()) {
+      card.disabled = active;
+      card.setAttribute('aria-pressed', String(recipeIndex === index));
+      mark.textContent = recipes[index].subtitle + (scores[index] ? ' · 最高 ' + scores[index] : '');
+    }
+    renderMode();
+    if (focus) get(focus).focus({ preventScroll: true });
+    if (window.parent !== window && matchMedia('(max-width: 760px)').matches && active) {
+      requestAnimationFrame(() => {
+        if (phase !== next) return;
+        const action = get(focus || 'plate');
+        const bounds = action.getBoundingClientRect();
+        const deskBottom = get('front-desk').getBoundingClientRect().bottom;
+        const offset = bounds.bottom > innerHeight - 8 ? bounds.bottom - innerHeight + 8
+          : bounds.top < deskBottom ? bounds.top - deskBottom - 8 : 0;
+        if (offset) window.scrollBy({ top: offset, behavior: 'instant' });
+      });
+    }
+  }
+
+  function renderWelcome(focus = false) {
+    const recipe = currentRecipe();
+    const timed = mode === 'shift';
+    state = null;
+    get('welcome-dish').textContent = mode === 'daily' ? '每日挑战' : mode === 'counter' ? '前台营业' : timed ? '雨夜接单' : recipe.name;
+    get('welcome-description').textContent = mode === 'daily' ? '每天固定五张订单。可以反复挑战，争取当天最高分。' : mode === 'counter' ? '每轮随机接五道菜，最多同时开做三道。' : timed ? '每局随机抽三单。每单开始后计时，最后一起结算。' : recipe.description;
+    get('start').textContent = mode === 'daily' ? '开始挑战' : mode === 'counter' ? '开门营业' : timed ? '开始接单' : '开始做菜';
+    if (mode === 'daily') describeDaily();
+    get('recipe-tip').textContent = mode === 'daily' || mode === 'counter' ? '离开锅台时，锅里的菜还会继续熟。忙不过来时可以先离火。' : timed ? '接单后会显示客人的火候和摆盘要求。暂停时，订单也会暂停。' : recipe.tip;
+    setPhase('welcome', focus ? 'start' : null);
+  }
+
+  function start() {
+    if (phase !== 'welcome') return;
+    if (mode === 'counter' || mode === 'daily') { startCounter(); return; }
+    if (mode === 'shift') {
+      shift = { orders: drawShiftOrders(), results: [], returnRecipe: recipeIndex };
+      beginOrder();
+      return;
+    }
+    beginDish();
+  }
+
+  function beginOrder() {
+    const order = currentOrder();
+    recipeIndex = order.recipe;
+    beginDish(order.seconds);
+    get('order-number').textContent = '第 ' + (shift.results.length + 1) + ' / ' + shiftOrderCount + ' 单 · ' + order.guest;
+    const method = currentRecipe().method === 'cold' ? '拌匀' : '熟度 ' + order.finish.join('–') + '%';
+    get('order-request').textContent = method + ' · ' + platingPlan();
+    get('order-progress').max = order.seconds;
+    get('order-time').textContent = '';
+    renderOrderTime();
+  }
+
+  function newDish(seconds = 0) {
+    return {
+      prepTime: 0, prepScores: [], prepStatus: '', heat: 36, level: 2, progress: 0,
+      stick: 0, damage: 0, cooldown: 0, flips: 0, cookEnded: false,
+      selected: null, plate: [null, null, null], remaining: seconds, clockAt: performance.now(),
+      salt: 'normal', spice: 'none'
+    };
+  }
+
+  function beginDish(seconds = 0) {
+    lastFrame = 0;
+    state = newDish(seconds);
+    showPrep();
+    chime(430);
+  }
+
+  function showPrep() {
+    const recipe = currentRecipe();
+    const completed = state.prepScores.length;
+    get('prep-instruction').textContent = recipe.prep + '。指针进入绿区时，在砧板向下划或点「落刀」。';
+    setBand(get('prep-track'), recipe.cutZone.map(edge => edge * 100));
+    get('prep-track').style.setProperty('--needle', needlePosition() * 100 + '%');
+    get('prep-count').textContent = completed + ' / ' + recipe.cuts + ' 刀';
+    get('chopped-food').replaceChildren(...Array.from({ length: recipe.cuts }, (_, index) => make('i', index < completed ? 'is-cut' : '')));
+    get('prep-status').textContent = state.prepStatus;
+    get('to-cook').hidden = completed !== recipe.cuts;
+    get('cut').hidden = completed === recipe.cuts;
+    get('to-cook').textContent = recipe.method === 'cold' ? '移到拌菜台' : '移到灶台';
+    setPhase('prep', get('cut').hidden ? 'to-cook' : 'cut');
+  }
+
+  function setBand(track, [start, end]) {
+    track.style.setProperty('--lo', start + '%');
+    track.style.setProperty('--band', (end - start) + '%');
+  }
+
+  function needlePosition() {
+    const beat = state.prepTime / currentRecipe().tempo % 2;
+    return beat <= 1 ? beat : 2 - beat;
+  }
+
+  function cut() {
+    if (phase !== 'prep' || paused || state.prepScores.length === currentRecipe().cuts) return;
+    const position = needlePosition();
+    const [lo, hi] = currentRecipe().cutZone;
+    const distance = Math.max(0, lo - position, position - hi);
+    const score = distance === 0 ? 100 : Math.round(clamp(81 - distance * 150, 20, 81));
+    get('chopped-food').children[state.prepScores.length].classList.add('is-cut');
+    animate(get('knife'), [{ transform: 'translateY(0) rotate(-15deg)' }, { transform: 'translateY(24px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(-15deg)' }], 220);
+    state.prepScores.push(score);
+    state.prepTime = 0;
+    get('prep-track').style.setProperty('--needle', '0%');
+    get('prep-count').textContent = state.prepScores.length + ' / ' + currentRecipe().cuts + ' 刀';
+    get('prep-status').textContent = state.prepStatus = distance === 0 ? '切得齐整！' : position < lo ? '偏左了，下一刀等指针进绿区。' : '偏右了，下一刀留意绿区。';
+    chime(distance === 0 ? 520 : 235, .09);
+    if (state.prepScores.length === currentRecipe().cuts) {
+      get('cut').hidden = true;
+      get('to-cook').hidden = false;
+      get('to-cook').focus({ preventScroll: true });
+      get('prep-status').textContent = state.prepStatus = '备料完成。';
+    }
+  }
+
+  function cook() {
+    if (phase !== 'prep' || paused || state.prepScores.length !== currentRecipe().cuts) return;
+    showCook();
+  }
+
+  function showCook() {
+    const recipe = currentRecipe();
+    const cold = recipe.method === 'cold';
+    const steam = recipe.method === 'steam';
+    get('cook-title').textContent = cold ? '拌菜调味' : steam ? '控温蒸制' : '控火烹调';
+    get('cook-instruction').textContent = cold ? '手动拌五次，拌匀后即可装盘。'
+      : (steam ? '让蒸汽留在适温区，水汽积聚时揭盖排汽。' : '让锅温留在绿区，黏锅值上涨时及时' + recipe.flip + '。')
+        + '熟度达到 ' + finishRange().join('–') + '% 时出锅。';
+    setBand(document.querySelector('.stove-heat'), recipe.heat);
+    document.querySelector('.burners').hidden = cold;
+    get('heat-label').parentElement.hidden = cold;
+    get('toss').textContent = recipe.flip;
+    get('pan').setAttribute('aria-label', '点击操作：' + recipe.flip);
+    get('to-plate').textContent = cold ? '装盘' : '出锅';
+    setPhase('cook', 'toss');
+    drawCook();
+  }
+
+  function drawCook() {
+    const recipe = currentRecipe();
+    const mixed = recipe.method === 'cold';
+    const steamed = recipe.method === 'steam';
+    const progress = Math.floor(state.progress);
+    const heat = Math.round(state.heat);
+    const hot = state.heat > recipe.heat[1];
+    const cold = state.heat < recipe.heat[0];
+    get('cooking-progress').textContent = (mixed ? '拌匀 ' : '熟度 ') + progress + '%';
+    get('heat-label').textContent = (steamed ? '蒸汽 ' : '锅温 ') + heat + (hot ? ' 偏高' : cold ? ' 偏低' : ' 合适');
+    get('motion-label').textContent = (mixed ? '拌匀 ' : steamed ? '积汽 ' : '黏锅 ') + Math.floor((mixed ? state.progress / 100 : state.stick) * 100) + '%';
+    get('heat-fill').style.setProperty('--fill', heat + '%');
+    get('motion-fill').style.setProperty('--fill', (mixed ? state.progress : state.stick * 100) + '%');
+    const status = get('cook-status');
+    const [min, max] = finishRange();
+    const note = mixed ? (progress >= 100 ? '已拌匀，可以装盘。' : '还要拌 ' + (5 - state.flips) + ' 次。')
+      : state.cookEnded || progress > max ? '火候偏老了，可以出锅。'
+      : progress >= min ? '火候到了，出锅吧。' : state.stick > .72 ? (steamed ? '积汽偏高，可以揭盖排汽。' : '快黏锅了，记得翻动。') : '';
+    if (status.textContent !== note) status.textContent = note;
+    get('to-plate').disabled = !readyToPlate();
+    get('toss').disabled = get('pan').disabled = state.cookEnded;
+    for (const [index, btn] of burners.entries()) {
+      btn.disabled = state.cookEnded;
+      btn.setAttribute('aria-pressed', String(state.level === index));
+    }
+  }
+
+  function readyToPlate() {
+    return state.progress >= (currentRecipe().method === 'cold' ? 100 : 72);
+  }
+
+  function simulateCook(dish, recipe, dt) {
+    if (dish.cookEnded) return;
+    dish.cooldown = Math.max(0, dish.cooldown - dt);
+    if (recipe.method === 'cold') return;
+    const target = [26, 50, 70, 96][dish.level];
+    dish.heat += (target - dish.heat) * (1 - Math.exp(-.88 * dt));
+    const warmth = clamp((dish.heat - 35) / 26, 0, 1.25);
+    dish.progress = Math.min(130, dish.progress + warmth * dt * 100 / recipe.cookTime);
+    dish.stick = Math.min(1, dish.stick + recipe.motion * warmth * dt);
+    dish.damage += (Math.max(0, dish.heat - recipe.heat[1]) * .22 + Math.max(0, dish.stick - .69) * 13) * dt;
+    if (dish.progress >= 130) {
+      dish.level = 0;
+      dish.cookEnded = true;
+    }
+  }
+
+  function toss() {
+    if (phase !== 'cook' || paused || state.cookEnded || state.cooldown > 0) return;
+    state.cooldown = .7;
+    state.flips++;
+    if (currentRecipe().method === 'cold') {
+      state.progress = Math.min(100, state.flips * 20);
+      state.cookEnded = state.progress >= 100;
+    } else {
+      state.stick = Math.max(0, state.stick - .56);
+      state.heat = Math.max(26, state.heat - 3);
+    }
+    drawCook();
+    animate(document.querySelector('.pan-ring'), [{ transform: 'rotate(0)' }, { transform: 'translateY(-8px) rotate(-9deg)' }, { transform: 'rotate(0)' }], 270);
+    chime(260, .16);
+  }
+
+  const ingredientButtons = positions.map((_, index) => {
+    const btn = make('button');
+    btn.type = 'button';
+    btn.draggable = true;
+    btn.addEventListener('dragstart', event => {
+      event.dataTransfer.setData('application/x-yuye-ingredient', String(index));
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    btn.addEventListener('click', () => selectIngredient(index));
+    get('ingredients').append(btn);
+    return btn;
+  });
+
+  const slots = positions.map((name, index) => {
+    const btn = make('button');
+    btn.type = 'button';
+    const label = make('small', '', name);
+    const filling = make('strong');
+    btn.append(label, filling);
+    btn.addEventListener('click', () => place(index));
+    btn.addEventListener('dragover', event => {
+      if (event.dataTransfer.types.includes('application/x-yuye-ingredient')) event.preventDefault();
+    });
+    btn.addEventListener('drop', event => {
+      if (!event.dataTransfer.types.includes('application/x-yuye-ingredient') || paused || phase !== 'plating') return;
+      event.preventDefault();
+      const selected = Number(event.dataTransfer.getData('application/x-yuye-ingredient'));
+      if (!Number.isInteger(selected) || selected < 0 || selected >= positions.length) return;
+      state.selected = selected;
+      place(index);
+    });
+    get('plate').append(btn);
+    return { btn, filling };
+  });
+
+  let plateDrag = null;
+  let suppressTap = null;
+
+  function selectIngredient(index) {
+    if (phase !== 'plating' || paused) return;
+    state.selected = state.selected === index ? null : index;
+    drawPlate();
+  }
+
+  function clearPlateDrag() {
+    plateDrag?.ghost?.remove();
+    if (plateDrag?.target >= 0) slots[plateDrag.target].btn.classList.remove('is-target');
+    plateDrag = null;
+  }
+
+  function slotAt(x, y) {
+    const button = document.elementFromPoint(x, y)?.closest('#plate button');
+    return slots.findIndex(slot => slot.btn === button);
+  }
+
+  for (const [index, btn] of ingredientButtons.entries()) {
+    btn.addEventListener('click', event => {
+      if (suppressTap !== btn || event.detail === 0) return;
+      suppressTap = null;
+      event.stopImmediatePropagation();
+    }, true);
+    btn.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || phase !== 'plating' || paused) return;
+      suppressTap = null;
+      if (event.pointerType === 'mouse') return;
+      btn.setPointerCapture(event.pointerId);
+      plateDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, target: -1, ghost: null };
+    });
+    btn.addEventListener('pointermove', event => {
+      if (plateDrag?.id !== event.pointerId) return;
+      if (!plateDrag.ghost) {
+        const moved = Math.hypot(event.clientX - plateDrag.x, event.clientY - plateDrag.y);
+        if (moved < 10) return;
+        plateDrag.ghost = make('span', 'ingredient-ghost', currentRecipe().ingredients[index]);
+        plateDrag.ghost.setAttribute('aria-hidden', 'true');
+        document.body.append(plateDrag.ghost);
+        suppressTap = btn;
+      }
+      plateDrag.ghost.style.left = event.clientX + 'px';
+      plateDrag.ghost.style.top = event.clientY + 'px';
+      const target = slotAt(event.clientX, event.clientY);
+      if (target === plateDrag.target) return;
+      if (plateDrag.target >= 0) slots[plateDrag.target].btn.classList.remove('is-target');
+      plateDrag.target = target;
+      if (target >= 0) slots[target].btn.classList.add('is-target');
+    });
+    btn.addEventListener('pointerup', event => {
+      if (plateDrag?.id !== event.pointerId) return;
+      const moved = Boolean(plateDrag.ghost);
+      const target = moved ? slotAt(event.clientX, event.clientY) : -1;
+      clearPlateDrag();
+      suppressTap = btn;
+      if (!moved) {
+        selectIngredient(index);
+        return;
+      }
+      if (target < 0) return;
+      state.selected = index;
+      place(target);
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+      btn.addEventListener(type, event => {
+        if (plateDrag?.id === event.pointerId) clearPlateDrag();
+      });
+    }
+  }
+
+  function plating() {
+    if (phase !== 'cook' || paused || !readyToPlate()) return;
+    showPlating();
+    chime(390);
+  }
+
+  function showPlating() {
+    get('plate-plan').textContent = platingPlan();
+    get('plate-status').textContent = '';
+    get('seasoning').hidden = !activeGuest();
+    get('order-salt').value = state.salt;
+    get('order-spice').value = state.spice;
+    drawPlate();
+    setPhase('plating');
+    ingredientButtons[0].focus({ preventScroll: true });
+  }
+
+  function drawPlate() {
+    const names = currentRecipe().ingredients;
+    const count = state.plate.filter(value => value !== null).length;
+    get('plate-count').textContent = count + ' / 3';
+    get('finish').disabled = count !== 3;
+    for (const [index, btn] of ingredientButtons.entries()) {
+      btn.textContent = names[index];
+      btn.setAttribute('aria-pressed', String(state.selected === index));
+    }
+    for (const [index, slot] of slots.entries()) {
+      const value = state.plate[index];
+      slot.filling.textContent = value === null ? '放这里' : names[value];
+      if (value !== null) {
+        const mark = make('i', 'plate-mark');
+        mark.dataset.item = value;
+        mark.setAttribute('aria-hidden', 'true');
+        slot.filling.prepend(mark);
+      }
+      slot.btn.classList.toggle('has-food', value !== null);
+    }
+  }
+
+  function place(index) {
+    if (phase !== 'plating' || paused) return;
+    const selected = state.selected;
+    if (selected === null) {
+      const existing = state.plate[index];
+      if (existing !== null) {
+        state.plate[index] = null;
+        state.selected = existing;
+        get('plate-status').textContent = '已拿起' + currentRecipe().ingredients[existing] + '。';
+      } else {
+        get('plate-status').textContent = '先从上面选一样食材。';
+      }
+    } else {
+      const origin = state.plate.indexOf(selected);
+      if (origin >= 0 && origin !== index) state.plate[origin] = state.plate[index];
+      state.plate[index] = selected;
+      state.selected = null;
+      get('plate-status').textContent = currentRecipe().ingredients[selected] + '已放到' + positions[index] + '。';
+      chime(550 + index * 35);
+    }
+    drawPlate();
+  }
+
+  function finish() {
+    if (phase !== 'plating' || paused || state.plate.includes(null)) return;
+    if (shift && updateOrderClock(performance.now())) return;
+    const guest = activeGuest();
+    if (guest) {
+      tickCounter(performance.now(), 0);
+      if (activeGuest() !== guest) return;
+    }
+    const prep = Math.round(state.prepScores.reduce((sum, n) => sum + n, 0) / state.prepScores.length);
+    const order = currentOrder();
+    const [min, max] = finishRange();
+    const distance = order ? Math.max(0, min - state.progress, state.progress - max) : Math.abs(100 - state.progress);
+    const cooking = Math.round(clamp(100 - distance * 2.1 - state.damage - (!state.flips ? 8 : 0), 0, 100));
+    const targetPlate = order?.plate ?? practicePlate;
+    const platingScore = 55 + 15 * state.plate.filter((item, index) => item === targetPlate[index]).length;
+    if (guest) {
+      serveGuest(guest, { prep, cooking, platingScore });
+      chime(660, .3);
+      return;
+    }
+    const total = Math.round(prep * .32 + cooking * .48 + platingScore * .20);
+    const record = total > scores[recipeIndex];
+    scores[recipeIndex] = Math.max(scores[recipeIndex], total);
+    try { localStorage.setItem(scoreKey, JSON.stringify(scores)); } catch {}
+    const result = total >= 90 ? '小灶招牌' : total >= 75 ? '家常好味' : '还可以再练练';
+    get('result-title').textContent = result + ' · ' + total + ' 分';
+    get('result-summary').textContent = cooking >= 84 ? '火候掌握得不错。'
+      : state.progress < min ? '下次可以再等一会儿出锅。'
+      : '下次留意锅温和黏锅值，火候到了就出锅。';
+    get('record').textContent = order ? order.guest + '已取餐 · 剩 ' + Math.ceil(state.remaining) + ' 秒'
+      : (record ? '刷新最好成绩 · ' : '本菜最高 · ') + scores[recipeIndex] + ' 分';
+    artwork(get('result-art'), recipeIndex);
+    get('breakdown').replaceChildren(...[['刀工', prep], ['火候', cooking], ['摆盘', platingScore]].map(([label, score]) => {
+      const item = make('div');
+      item.append(make('dt', '', label), make('dd', '', score + ' 分'));
+      return item;
+    }));
+    if (order) shift.results.push({ total });
+    showDishResult();
+    chime(660, .3);
+  }
+
+  function showDishResult() {
+    get('again').textContent = shift
+      ? (shift.results.length === shiftOrderCount ? '查看打烊结算' : '接下一单') : '再做一局';
+    setPhase('result', 'again');
+  }
+
+  function timeoutOrder() {
+    const order = currentOrder();
+    shift.results.push({ total: null });
+    get('result-title').textContent = '这一单超时了';
+    get('result-summary').textContent = order.guest + '已经离开，这单计 0 分。';
+    get('record').textContent = '';
+    get('breakdown').replaceChildren();
+    artwork(get('result-art'), recipeIndex);
+    showDishResult();
+    chime(235);
+  }
+
+  function updateOrderClock(now) {
+    const sinceTick = Math.max(0, now - state.clockAt) / 1000;
+    state.clockAt = Math.max(now, state.clockAt);
+    state.remaining = Math.max(0, state.remaining - sinceTick);
+    renderOrderTime();
+    if (state.remaining > 0) return false;
+    timeoutOrder();
+    return true;
+  }
+
+  function closeShift() {
+    const total = shift.results.reduce((sum, result) => sum + (result.total ?? 0), 0);
+    const served = shift.results.filter(result => result.total !== null).length;
+    const record = total > shiftBest;
+    if (record) {
+      shiftBest = total;
+      try { localStorage.setItem(shiftKey, String(shiftBest)); } catch {}
+    }
+    get('new-shift').textContent = '再接三单';
+    get('closing-count').textContent = '交单 ' + served + ' / ' + shiftOrderCount;
+    get('closing-summary').textContent = '本轮 ' + total + ' / 300 分 · ' + (record ? '刷新三单纪录' : '最高 ' + shiftBest + ' 分');
+    get('closing-orders').replaceChildren(...shift.results.map((result, index) => {
+      const row = make('li');
+      row.append(make('strong', '', recipes[shift.orders[index].recipe].name),
+        make('span', '', result.total === null ? '超时 · 0 分' : result.total + ' 分'));
+      return row;
+    }));
+    setPhase('closing', 'new-shift');
+  }
+
+  const dialog = get('pause-dialog');
+
+  function pause() {
+    if (paused || get('pause').disabled) return;
+    if (shift && updateOrderClock(performance.now())) return;
+    if (runningCounter()) tickCounter(performance.now(), 0);
+    if (get('pause').disabled) return;
+    paused = true;
+    clearPlateDrag();
+    dialog.showModal();
+    get('resume').focus();
+  }
+
+  function resume() {
+    paused = false;
+    lastFrame = 0;
+    if (shift && activePhase()) state.clockAt = performance.now();
+    if (runningCounter()) counter.clockAt = performance.now();
+    if (dialog.open) dialog.close();
+  }
+
+  function reset() {
+    resume();
+    if (shift || counter) recipeIndex = (shift ?? counter).returnRecipe;
+    shift = null;
+    counter = null;
+    renderWelcome(true);
+  }
+
+  function chooseMode(next) {
+    if (activePhase() || runningCounter() || (shift && phase === 'result')) return;
+    if (shift || counter) recipeIndex = (shift ?? counter).returnRecipe;
+    shift = null;
+    counter = null;
+    mode = next;
+    renderWelcome(true);
+    if (matchMedia('(max-width: 880px)').matches) get('welcome').scrollIntoView({ block: 'nearest' });
+  }
+
+  get('start').addEventListener('click', start);
+  get('mode-practice').addEventListener('click', () => chooseMode('practice'));
+  get('mode-shift').addEventListener('click', () => chooseMode('shift'));
+  get('mode-counter').addEventListener('click', () => chooseMode('counter'));
+  get('mode-daily').addEventListener('click', () => chooseMode('daily'));
+  setInterval(() => {
+    if (mode === 'daily' && phase === 'welcome') describeDaily();
+  }, 15000);
+  for (const [field, id] of [['salt', 'order-salt'], ['spice', 'order-spice']]) {
+    get(id).addEventListener('change', () => { if (activeGuest() && phase === 'plating') state[field] = get(id).value; });
+  }
+  get('back-practice').addEventListener('click', () => chooseMode('practice'));
+  get('new-shift').addEventListener('click', () => { reset(); start(); });
+  function animate(element, keyframes, duration) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) element.animate(keyframes, duration);
+  }
+
+  const board = get('chopping-board');
+  let drag;
+  board.addEventListener('pointerdown', event => {
+    if (phase !== 'prep' || paused || get('cut').hidden) return;
+    board.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, y: event.clientY };
+    const bounds = board.getBoundingClientRect();
+    board.style.setProperty('--blade', clamp((event.clientX - bounds.left) / bounds.width * 100 - 7, 5, 80) + '%');
+  });
+  board.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id || event.clientY - drag.y < 22) return;
+    drag = null;
+    cut();
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    board.addEventListener(type, event => {
+      if (drag?.id === event.pointerId) drag = null;
+    });
+  }
+
+  get('cut').addEventListener('click', cut);
+  get('to-cook').addEventListener('click', cook);
+  get('toss').addEventListener('click', toss);
+  get('pan').addEventListener('click', toss);
+  get('to-plate').addEventListener('click', plating);
+  get('finish').addEventListener('click', finish);
+  get('again').addEventListener('click', () => {
+    if (!shift) {
+      renderWelcome();
+      start();
+    } else if (currentOrder()) {
+      beginOrder();
+    } else {
+      closeShift();
+    }
+  });
+  get('reset').addEventListener('click', reset);
+  get('restart-from-pause').addEventListener('click', reset);
+  get('pause').addEventListener('click', pause);
+  get('resume').addEventListener('click', resume);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); resume(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  get('sound').addEventListener('click', () => {
+    sound = !sound;
+    get('sound').textContent = sound ? '声音开' : '声音关';
+    get('sound').setAttribute('aria-pressed', String(sound));
+    if (sound) chime(420);
+  });
+  for (const [level, button] of burners.entries()) {
+    button.addEventListener('click', () => {
+      if (phase !== 'cook' || paused || state.cookEnded) return;
+      state.level = level;
+      drawCook();
+      chime(210 + level * 35);
+    });
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,select,input,a')) return;
+    if (event.code !== 'Space' || paused) return;
+    if (phase === 'prep' && !get('cut').hidden) {
+      event.preventDefault();
+      cut();
+    } else if (phase === 'cook') {
+      event.preventDefault();
+      toss();
+    }
+  });
+
+  function frame(time) {
+    const elapsed = lastFrame ? (time - lastFrame) / 1000 : 0;
+    const dt = Math.min(.08, elapsed);
+    lastFrame = time;
+    if (!paused && runningCounter()) tickCounter(time, dt);
+    if (!paused && shift && activePhase()) {
+      updateOrderClock(time);
+    }
+    if (!paused && phase === 'prep' && !get('cut').hidden) {
+      state.prepTime += dt;
+      get('prep-track').style.setProperty('--needle', needlePosition() * 100 + '%');
+    } else if (!paused && phase === 'cook') {
+      if (!runningCounter()) simulateCook(state, currentRecipe(), dt);
+      drawCook();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const counterMenus = [
+    [0, 3, 5, 9, 11],
+    [1, 4, 6, 10, 12],
+    [2, 7, 8, 13, 14]
+  ];
+  const guestProfiles = [
+    { name: '林小满', story: '花店老板', salt: 'light', spice: 'none', finish: [91, 100] },
+    { name: '阿驰', story: '夜班骑手', salt: 'normal', spice: 'hot', finish: [98, 108] },
+    { name: '陈姨', story: '街口店主', salt: 'savory', spice: 'mild', finish: [102, 110] },
+    { name: '周叔', story: '晚归的邻居', salt: 'light', spice: 'mild', finish: [96, 105] },
+    { name: '许荷', story: '刚下班', salt: 'normal', spice: 'none', finish: [93, 102] },
+    { name: '小宋', story: '街头乐手', salt: 'savory', spice: 'hot', finish: [100, 110] }
+  ];
+  const tasteNames = {
+    light: '少盐', normal: '正常盐', savory: '偏咸', none: '不辣', mild: '微辣', hot: '加辣'
+  };
+  function drawOrder(recipe, profile, random = gameRandom) {
+    return {
+      ...profile, guest: profile.name, recipe,
+      salt: random.pick(['light', 'normal', 'savory']),
+      spice: random.pick(['none', 'mild', 'hot']),
+      plate: random.pick([practicePlate, [0, 2, 1]]),
+      finish: recipes[recipe].method === 'cold' ? [100, 100] : profile.finish
+    };
+  }
+
+  function drawShiftOrders() {
+    const diners = gameRandom.shuffle(guestProfiles);
+    return gameRandom.shuffle(recipes.keys()).slice(0, shiftOrderCount).map((recipe, index) => ({
+      ...drawOrder(recipe, diners[index]),
+      seconds: 38 + Math.ceil(recipes[recipe].cookTime / 2) + gameRandom.integer(1, 6)
+    }));
+  }
+
+  const stageNames = { prep: '备料中', cook: '烹调中', plating: '摆盘中' };
+  const counterBestKey = 'yuye-kitchen-front-best-v1';
+  const counterBest = Array(counterMenus.length).fill(0);
+  try {
+    const saved = JSON.parse(localStorage.getItem(counterBestKey));
+    if (Array.isArray(saved)) {
+      for (const [index, value] of saved.entries()) {
+        if (index < counterBest.length && Number.isInteger(value)) counterBest[index] = clamp(value, 0, 500);
+      }
+    }
+  } catch {}
+
+  function runningCounter() {
+    return Boolean(counter && !counter.closed);
+  }
+
+  function activeGuest() {
+    return runningCounter() ? counter.selected : null;
+  }
+
+  function tasteRequest(order) {
+    return tasteNames[order.salt] + ' · ' + tasteNames[order.spice];
+  }
+
+  function addGuestCard(guest, index) {
+    const card = make('article', 'guest-card');
+    card.dataset.guest = index;
+    const identity = make('div', 'guest-identity');
+    const face = make('span', 'guest-face');
+    face.setAttribute('aria-hidden', 'true');
+    face.style.setProperty('--guest-x', guest.portrait % 3 * 50 + '%');
+    face.style.setProperty('--guest-y', guest.portrait >= 3 ? '100%' : '0%');
+    const intro = make('span');
+    intro.append(make('b', '', guest.order.name), make('small', '', guest.order.story));
+    identity.append(face, intro);
+    const dish = make('strong', 'guest-dish', recipes[guest.order.recipe].name);
+    const request = make('p', 'guest-request', tasteRequest(guest.order));
+    const meta = make('div', 'guest-meta');
+    const label = make('span');
+    const time = make('span', 'guest-time');
+    meta.append(label, time);
+    const meter = make('progress');
+    meter.max = guest.order.patience;
+    meter.setAttribute('aria-label', guest.order.name + '剩余耐心');
+    const button = make('button', 'guest-action');
+    button.type = 'button';
+    button.addEventListener('click', () => handleGuest(guest));
+    card.append(identity, dish, request, meta, meter, button);
+    get('guest-lane').append(card);
+    return { card, identity, dish, request, label, time, meter, button };
+  }
+
+  function startCounter() {
+    const day = mode === 'daily' ? challengeDay() : null;
+    const random = day ? challengeRandom(day) : gameRandom;
+    const menu = day ? random.integer(0, counterMenus.length - 1) : Number(get('counter-menu').value);
+    const specialties = counterMenus[menu];
+    if (!specialties) return;
+    const rotating = random.shuffle([...recipes.keys()].filter(index => !specialties.includes(index))).slice(0, 2);
+    const recipesForMenu = random.shuffle([...random.shuffle(specialties).slice(0, 3), ...rotating]);
+    const portraits = random.shuffle(guestProfiles.keys());
+    counter = { menu, day, clockAt: performance.now(), elapsed: 0, returnRecipe: recipeIndex, guests: [], selected: null, closed: false };
+    get('guest-lane').replaceChildren();
+    let arrival = 0;
+    counter.guests = recipesForMenu.map((recipe, index) => {
+      const portrait = portraits[index];
+      const profile = guestProfiles[portrait];
+      if (index) arrival += random.integer(12, 20);
+      const patience = [64, 69, 73, 77, 83][index] + random.integer(-3, 5);
+      const guest = {
+        order: { ...drawOrder(recipe, profile, random), patience },
+        portrait, arrival, deadline: arrival + patience, status: 'pending',
+        stage: null, dish: null, rating: null
+      };
+      guest.view = addGuestCard(guest, index);
+      return guest;
+    });
+    get('front-message').textContent = '客人到店后可以接单。';
+    state = null;
+    setPhase('counter-idle');
+    tickCounter(performance.now(), 0);
+  }
+
+  function handleGuest(guest) {
+    if (!runningCounter() || paused) return;
+    tickCounter(performance.now(), 0);
+    if (!runningCounter()) return;
+    if (guest.status === 'waiting') {
+      guest.status = 'accepted';
+      get('front-message').textContent = '已接单：' + guest.order.name + ' · ' + recipes[guest.order.recipe].name + '。';
+      renderGuests();
+      chime(415);
+      return;
+    }
+    if (guest.status === 'accepted') {
+      if (counter.guests.filter(item => item.status === 'working').length >= 3) return;
+      guest.dish = newDish();
+      guest.stage = 'prep';
+      guest.status = 'working';
+    }
+    if (guest.status !== 'working' || activeGuest() === guest) return;
+    counter.selected = guest;
+    recipeIndex = guest.order.recipe;
+    state = guest.dish;
+    if (guest.stage === 'prep') showPrep();
+    else if (guest.stage === 'cook') showCook();
+    else showPlating();
+    get('front-message').textContent = '正在做 ' + recipes[guest.order.recipe].name + ' · ' + tasteRequest(guest.order) + '。';
+    renderGuests();
+    if (matchMedia('(max-width: 880px)').matches) {
+      const panel = get(phase);
+      const bottom = get('front-desk').getBoundingClientRect().bottom + 10;
+      const top = panel.getBoundingClientRect().top;
+      if (top < bottom || top > innerHeight - 145) window.scrollBy(0, top - bottom);
+    }
+  }
+
+  function setGuestText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function renderGuests() {
+    if (!runningCounter()) return;
+    const working = counter.guests.filter(guest => guest.status === 'working').length;
+    const served = counter.guests.filter(guest => guest.status === 'served').length;
+    const lost = counter.guests.filter(guest => guest.status === 'lost').length;
+    setGuestText(get('front-score'), '已上菜 ' + served + ' / 5 · 离店 ' + lost + ' · 料理台 ' + working + ' / 3');
+    for (const guest of counter.guests) {
+      const { card, identity, dish, request, label, time, meter, button } = guest.view;
+      const { status, order } = guest;
+      if (card.dataset.status !== status) card.dataset.status = status;
+      const focused = counter.selected === guest;
+      if (card.dataset.focused !== String(focused)) card.dataset.focused = String(focused);
+      const pending = status === 'pending';
+      const done = status === 'served' || status === 'lost';
+      identity.hidden = dish.hidden = request.hidden = pending;
+      meter.hidden = pending || done;
+      button.hidden = pending || done;
+      if (pending) {
+        setGuestText(label, '空位等候');
+        setGuestText(time, '');
+        continue;
+      }
+      if (done) {
+        setGuestText(label, status === 'served' ? '已上菜' : '已离店');
+        setGuestText(time, status === 'served' ? guest.rating + ' 分' : '超时');
+        continue;
+      }
+      const remaining = Math.max(0, Math.ceil(guest.deadline - counter.elapsed));
+      if (time.textContent !== remaining + ' 秒') {
+        time.textContent = remaining + ' 秒';
+        meter.value = remaining;
+        card.dataset.urgent = String(remaining <= 12);
+      }
+      const step = guest.stage;
+      const stepText = step === 'cook'
+        ? stageNames[step] + ' ' + Math.floor(guest.dish.progress) + '%' : stageNames[step];
+      setGuestText(label, status === 'waiting' ? '等点菜' : status === 'accepted' ? '已接单' : stepText);
+      setGuestText(button, status === 'waiting' ? '接单'
+        : status === 'accepted' ? (working >= 3 ? '等待料理台' : '开做') : focused ? '正在操作' : '切换这道菜');
+      button.disabled = focused || (status === 'accepted' && working >= 3);
+      const caption = order.name + ' · ' + button.textContent;
+      if (button.getAttribute('aria-label') !== caption) button.setAttribute('aria-label', caption);
+    }
+  }
+
+  function tickCounter(now, dt) {
+    const elapsed = Math.max(0, now - counter.clockAt) / 1000;
+    counter.clockAt = Math.max(now, counter.clockAt);
+    counter.elapsed += elapsed;
+    let selectedLost = false;
+    for (const guest of counter.guests) {
+      if (guest.status === 'pending' && guest.arrival <= counter.elapsed) {
+        guest.status = 'waiting';
+        get('front-message').textContent = guest.order.name + '到店等位。';
+        chime(345);
+      }
+      if (guest.status === 'served' || guest.status === 'lost' || guest.status === 'pending') continue;
+      if (guest.deadline <= counter.elapsed) {
+        guest.status = 'lost';
+        guest.dish = null;
+        if (guest === activeGuest()) selectedLost = true;
+        get('front-message').textContent = guest.order.name + '没等到上菜，已离开。';
+        continue;
+      }
+      if (guest.status === 'working' && guest.stage === 'cook') {
+        simulateCook(guest.dish, recipes[guest.order.recipe], dt);
+      }
+    }
+    if (selectedLost) {
+      counter.selected = null;
+      state = null;
+      setPhase('counter-idle');
+    }
+    renderGuests();
+    if (counter.guests.every(guest => guest.status === 'lost' || guest.status === 'served')) closeCounter();
+  }
+
+  function serveGuest(guest, { prep, cooking, platingScore }) {
+    const { order, dish } = guest;
+    const correct = Number(order.salt === dish.salt) + Number(order.spice === dish.spice);
+    const rating = Math.round(prep * .25 + cooking * .35 + platingScore * .15 + correct * 12.5);
+    const feedback = correct === 2 ? '口味完全符合' : '口味匹配 ' + correct + ' / 2，客人要' + tasteRequest(order);
+    guest.status = 'served';
+    guest.rating = rating;
+    guest.matching = correct;
+    guest.dish = null;
+    counter.selected = null;
+    state = null;
+    get('front-message').textContent = order.name + '已取餐 · ' + rating + ' 分 · ' + feedback + '。';
+    setPhase('counter-idle');
+    renderGuests();
+    if (counter.guests.every(item => item.status === 'served' || item.status === 'lost')) closeCounter();
+  }
+
+  function closeCounter() {
+    const guests = counter.guests;
+    const served = guests.filter(guest => guest.status === 'served').length;
+    const total = guests.reduce((sum, guest) => sum + (guest.rating ?? 0), 0);
+    let best;
+    if (counter.day) {
+      best = saveDailyScore(counter.day,total);
+    } else {
+      best = Math.max(counterBest[counter.menu],total);
+      counterBest[counter.menu] = best;
+      try { localStorage.setItem(counterBestKey, JSON.stringify(counterBest)); } catch {}
+    }
+    counter.closed = true;
+    counter.selected = null;
+    state = null;
+    get('new-shift').textContent = counter.day ? '再挑战一轮' : '再营业一轮';
+    get('closing-count').textContent = '上菜 ' + served + ' / ' + guests.length;
+    get('closing-summary').textContent = '本轮 ' + total + ' / 500 分 · ' +
+      (counter.day ? counter.day + ' 最高 ' : '本菜单最高 ') + best + ' 分';
+    get('closing-orders').replaceChildren(...guests.map(guest => {
+      const row = make('li');
+      row.append(make('strong', '', guest.order.name + ' · ' + recipes[guest.order.recipe].name),
+        make('span', '', guest.status === 'served' ? guest.rating + ' 分 · 口味 ' + guest.matching + ' / 2' : '超时 · 0 分'));
+      return row;
+    }));
+    setPhase('closing', 'new-shift');
+  }
+
+
+  if (window.parent !== window) {
+    document.documentElement.classList.add('embedded-kitchen');
+    const narrow = matchMedia('(max-width: 760px)');
+    const menu = document.querySelector('.menu-head');
+    const menuHome = menu.parentElement;
+    const gameGrid = document.querySelector('.game-grid');
+    const details = document.querySelector('.kitchen-details');
+    const summary = details.querySelector('summary');
+
+    function layout() {
+      if (narrow.matches) gameGrid.before(menu);
+      else menuHome.prepend(menu);
+      details.open = !narrow.matches;
+    }
+
+    if (narrow.addEventListener) narrow.addEventListener('change', layout);
+    else narrow.addListener(layout);
+    layout();
+
+    document.querySelector('.top .brand').addEventListener('click', event => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    get('recipes').addEventListener('click', event => {
+      if (!narrow.matches || !event.target.closest('button')) return;
+      details.open = false;
+      get('start').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      get('start').focus({ preventScroll: true });
+    });
+    get('choose-recipe').addEventListener('click', event => {
+      event.preventDefault();
+      details.open = true;
+      const target = narrow.matches ? summary : get('menu-title');
+      target.tabIndex = narrow.matches ? 0 : -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+    window.addEventListener('message', event => {
+      if (event.source !== window.parent || event.data?.channel !== 'shike-rain-kitchen') return;
+      if (event.data.action === 'pause') pause();
+      if (event.data.action === 'reset') {
+        reset();
+        window.scrollTo(0, 0);
+      }
+    });
+  }
+
+  renderWelcome();
+  requestAnimationFrame(frame);
+})();
+
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const lastPress = new WeakMap();
+  const layerByControl = new WeakMap();
+  const animationByNode = new WeakMap();
+  const easing = 'cubic-bezier(.22,.75,.25,1)';
+
+  function animate(node, keyframes, options) {
+    animationByNode.get(node)?.cancel();
+    const animation = node.animate(keyframes, { easing, ...options });
+    animationByNode.set(node, animation);
+    animation.onfinish = () => {
+      if (animationByNode.get(node) === animation) animationByNode.delete(node);
+    };
+  }
+
+  function press(event) {
+    if (reduced.matches || !(event.target instanceof Element)) return;
+    const control = event.target.closest('button, .photo-action, .download-link, .top-label, summary');
+    if (!control || control.matches(':disabled, [aria-disabled="true"]')) return;
+    const now = performance.now();
+    // A file label may cause a second click on its associated input.
+    if (control.matches('.photo-action') && now - (lastPress.get(control) ?? -Infinity) < 120) return;
+    lastPress.set(control, now);
+    const box = control.getBoundingClientRect();
+    const pointer = event.detail > 0;
+    const x = pointer ? Math.max(0, Math.min(box.width, event.clientX - box.left)) : box.width / 2;
+    const y = pointer ? Math.max(0, Math.min(box.height, event.clientY - box.top)) : box.height / 2;
+    // Game actions may update the button label synchronously before the next paint.
+    requestAnimationFrame(() => {
+      if (!reduced.matches && lastPress.get(control) === now && control.getClientRects().length) {
+        showPress(control, box, x, y);
+      }
+    });
+  }
+
+  function showPress(control, box, x, y) {
+    layerByControl.get(control)?.remove();
+    const size = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) * 2.5;
+    const layer = document.createElement('span');
+    layer.className = 'motion-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.setProperty('--tap-x', x + 'px');
+    layer.style.setProperty('--tap-y', y + 'px');
+    layer.style.setProperty('--tap-size', size + 'px');
+    const rings = document.createElement('span');
+    rings.className = 'motion-rings';
+    layer.append(rings);
+    if (control.matches('.primary, .search button, .dish-bar button, .arcade-choice, .rest-dark, .rest-start, .stall-primary')) {
+      const glint = document.createElement('span');
+      glint.className = 'motion-glint';
+      layer.append(glint);
+    }
+    control.classList.add('motion-host');
+    control.append(layer);
+    layerByControl.set(control, layer);
+    rings.addEventListener('animationend', () => layer.remove(), { once: true });
+    setTimeout(() => layer.remove(), 700);
+  }
+
+  document.addEventListener('click', press, { capture: true });
+
+  function watch(node, settings, changed) {
+    new MutationObserver(records => {
+      if (!reduced.matches && node.getClientRects().length) changed(node, records);
+    }).observe(node, settings);
+  }
+
+  function observe(selector, settings, changed) {
+    const node = document.querySelector(selector);
+    if (node) watch(node, settings, changed);
+  }
+
+  const lift = [
+    { opacity: .65, transform: 'translateY(7px)' },
+    { opacity: 1, transform: 'translateY(0)' }
+  ];
+
+  observe('#food-list', { childList: true }, (_, records) => {
+    const cards = records.flatMap(record => [...record.addedNodes]).filter(node => node instanceof HTMLElement);
+    cards.slice(0, 8).forEach((card, index) => animate(card, lift, { duration: 245, delay: index * 24, fill: 'backwards' }));
+  });
+  observe('#energy', { childList: true, subtree: true, characterData: true }, energy => {
+    if (!energy.querySelector('strong')) return;
+    animate(energy, [
+      { opacity: .67, transform: 'translateY(6px) scale(.96)' },
+      { opacity: 1, transform: 'translateY(-1px) scale(1.035)', offset: .68 },
+      { opacity: 1, transform: 'translateY(0) scale(1)' }
+    ], { duration: 300 });
+  });
+  observe('#d-icon', { childList: true }, icon => {
+    animate(icon.closest('#dish-result'), lift, { duration: 340 });
+  });
+  observe('#picked-visual', { childList: true }, visual => {
+    animate(visual, lift, { duration: 245 });
+  });
+  observe('#d-bars', { childList: true }, bars => {
+    [...bars.querySelectorAll('.bar-fill')].forEach((bar, index) => {
+      animate(bar, [{ transform: 'scaleX(.04)' }, { transform: 'scaleX(1)' }],
+        { duration: 360, delay: index * 24, fill: 'backwards' });
+    });
+  });
+  for (const id of ['record-notice', 'rest-status', 'stall-message', 'bento-message', 'arcade-feedback']) {
+    observe('#' + id, { childList: true }, result => {
+      if (result.textContent) animate(result, lift, { duration: 240 });
+    });
+  }
+  for (const panel of document.querySelectorAll('[data-arcade-panel]')) {
+    watch(panel, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }, (visible, records) => {
+      if (records.some(record => record.oldValue !== null)) animate(visible, lift, { duration: 275 });
+    });
+  }
+  observe('#guest-lane', { attributes: true, subtree: true, attributeFilter: ['data-status'], attributeOldValue: true }, (_, records) => {
+    for (const { target, oldValue } of records) {
+      if (oldValue === 'pending' && target.dataset.status === 'waiting') animate(target, lift, { duration: 320 });
+    }
+  });
+
+  const nav = [...document.querySelectorAll('.topbar .top-label')];
+  function updateNavigation() {
+    const target = ['#restaurant', '#stall', '#bento', '#rain-kitchen'].includes(location.hash) ? '#arcade' : location.hash;
+    for (const link of nav) {
+      if (link.hash === target) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('hashchange', updateNavigation);
+  updateNavigation();
+})();
+</script>
+</body>
+</html>
