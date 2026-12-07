@@ -3167,6 +3167,9 @@ html body #fridge-dialog {
   }
   #photo-section .dish-bar input { width: 100%; min-height: 44px; padding-inline: 10px; font-size: 16px; }
   #photo-section .dish-bar button { padding-inline: 12px; }
+  html body #photo-section .dish-bar { background: transparent !important; }
+  html body #photo-section .dish-bar input { background: var(--form-field) !important; }
+  #dish-result, #dish-feedback { scroll-margin-block-start: 12px; }
 }
 </style>
 </head>
@@ -4646,9 +4649,18 @@ const shikeNavigation = (() => {
   const dishForm = document.querySelector('#dish-form');
   const dishFormNext = dishForm.nextElementSibling;
   const photoFeedback = document.querySelector('#photo-feedback');
+  const nutrition = document.querySelector('#dish-section');
+  const nutritionLabel = document.querySelector('#label-panel');
+  const dishFeedback = document.querySelector('#dish-feedback');
+  const dishResult = document.querySelector('#dish-result');
   let active;
 
   function apply(hash, { focus = false } = {}) {
+    const legacyNutritionLink = narrow.matches && hash === '#dish-section';
+    if (legacyNutritionLink) {
+      hash = '#photo-section';
+      history.replaceState(history.state, '', hash);
+    }
     const requested = gameHashes.has(hash) ? 'games' : routes.get(hash) ?? 'lookup';
     const route = narrow.matches && requested === 'photo' ? 'nutrition' : requested;
     const target = views.find(view => view.dataset.shikeView === route);
@@ -4665,7 +4677,7 @@ const shikeNavigation = (() => {
       if (link.dataset.route === route) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (changed || focus) {
+    if (changed || focus || legacyNutritionLink) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (focus) {
         const heading = narrow.matches && route === 'nutrition' ? photo : target;
@@ -4696,8 +4708,13 @@ const shikeNavigation = (() => {
   window.addEventListener('hashchange', () => apply(location.hash));
   window.addEventListener('popstate', () => apply(location.hash));
   function syncLookupLayout() {
-    if (narrow.matches) photoFeedback.before(dishForm);
-    else dishFormNext.before(dishForm);
+    if (narrow.matches) {
+      photoFeedback.before(dishForm);
+      nutritionLabel.before(dishFeedback, dishResult);
+    } else {
+      dishFormNext.before(dishForm);
+      nutrition.append(dishFeedback, dishResult);
+    }
     apply(location.hash);
     window.dispatchEvent(new Event('shike-route'));
   }
@@ -5230,6 +5247,7 @@ renderDiary();
   const bars = document.querySelector('#d-bars');
   const icon = document.querySelector('#d-icon');
   const verdict = document.querySelector('#d-verdict');
+  const narrow = matchMedia('(max-width: 760px)');
   let current;
 
   function findFood(value) {
@@ -5331,6 +5349,12 @@ renderDiary();
     advice.textContent = `${serving}、${numberFormat.format(values.p)} 克蛋白质、${numberFormat.format(values.na)} 毫克钠。${nutrients}`;
   }
 
+  function revealAnalysis() {
+    if (!narrow.matches) return;
+    const target = result.hidden ? feedback : result;
+    if (target.textContent.trim()) target.scrollIntoView({ block: 'start' });
+  }
+
   const choices = document.querySelector('#dish-chips');
   for (const name of ['辣椒炒肉', '番茄炒蛋', '红烧肉', '宫保鸡丁', '麻婆豆腐', '蒜蓉西兰花', '蛋炒饭', '清蒸鲈鱼']) {
     const button = document.createElement('button');
@@ -5351,12 +5375,14 @@ renderDiary();
     button.addEventListener('click', () => {
       query.value = name;
       showDish(name);
+      revealAnalysis();
     });
     choices.append(button);
   }
   document.querySelector('#dish-form').addEventListener('submit', event => {
     event.preventDefault();
     showDish(query.value);
+    revealAnalysis();
   });
   query.addEventListener('input', () => showDish(query.value));
   input.addEventListener('input', render);
@@ -5368,7 +5394,8 @@ renderDiary();
     shikeNavigation.open('#dish-section');
     query.value = selected.name;
     showDish(selected.name, weight.valueAsNumber, selected);
-    query.focus({ preventScroll: true });
+    if (narrow.matches) revealAnalysis();
+    else query.focus({ preventScroll: true });
   });
   query.value = '辣椒炒肉';
   showDish(query.value);
