@@ -2198,7 +2198,7 @@ html[data-theme="dark"] {
 @media (min-width: 761px) {
   .tabbar { display: none; }
 
-  /* 桌面端拍照/营养/小游戏已经在导航栏里，抽屉里这三个入口收起来 */
+  /* 桌面已有小游戏导航，不重复显示在抽屉里。 */
   .fx-drop-route { display: none !important; }
 }
 
@@ -3153,6 +3153,21 @@ html body #fridge-dialog {
   .fridge-options { gap:2px 8px; font-size:.88rem; }
 }
 @media (max-width: 760px) { .hero-photo { background-image: url("assets/hero-mobile-d4bc8d09290e.webp"); } }
+@media (max-width: 760px) {
+  #photo-section { padding: 14px; }
+  #photo-section .vision-heading { gap: 6px 12px; }
+  #photo-section .vision-heading h2 { font-size: 1.125rem; }
+  #photo-section .vision-actions { margin-top: 8px; gap: 6px; }
+  #photo-section .vision-actions > * { min-height: 44px; padding-inline: 10px; }
+  #photo-section .dish-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    margin: 12px 0 0;
+  }
+  #photo-section .dish-bar input { width: 100%; min-height: 44px; padding-inline: 10px; font-size: 16px; }
+  #photo-section .dish-bar button { padding-inline: 12px; }
+}
 </style>
 </head>
 <body>
@@ -3172,9 +3187,7 @@ html body #fridge-dialog {
           <button type="button" class="fx-drop-btn" id="fx-drop-btn" aria-haspopup="true"
             aria-expanded="false" aria-controls="fx-drop-menu">更多<i aria-hidden="true"></i></button>
           <div class="fx-drop-menu" id="fx-drop-menu" role="menu" aria-labelledby="fx-drop-btn" hidden>
-            <!-- 三个路由入口只在窄屏出现：桌面端它们已经在导航栏里 -->
-            <a class="fx-drop-route" role="menuitem" data-route="photo" href="#photo-section">拍照识别<small>识图算热量</small></a>
-            <a class="fx-drop-route" role="menuitem" data-route="nutrition" href="#dish-section">营养分析<small>看 12 项</small></a>
+            <!-- 手机的拍照和营养分析由底栏的「查一查」承载。 -->
             <a class="fx-drop-route" role="menuitem" data-route="games" href="#arcade">小游戏<small>四款</small></a>
             <div class="fx-drop-route fx-sep-route" role="separator"></div>
             <button type="button" role="menuitem" data-fx="plan">定制食谱<small>算热量</small></button>
@@ -4628,10 +4641,16 @@ const shikeNavigation = (() => {
     ['#photo-section', 'photo'], ['#dish-section', 'nutrition'], ['#diary', 'diary'],
     ['#plan', 'plan']
   ]);
+  const narrow = matchMedia('(max-width: 760px)');
+  const photo = document.querySelector('#photo-section');
+  const dishForm = document.querySelector('#dish-form');
+  const dishFormNext = dishForm.nextElementSibling;
+  const photoFeedback = document.querySelector('#photo-feedback');
   let active;
 
   function apply(hash, { focus = false } = {}) {
-    const route = gameHashes.has(hash) ? 'games' : routes.get(hash) ?? 'lookup';
+    const requested = gameHashes.has(hash) ? 'games' : routes.get(hash) ?? 'lookup';
+    const route = narrow.matches && requested === 'photo' ? 'nutrition' : requested;
     const target = views.find(view => view.dataset.shikeView === route);
     if (!target) return;
     const changed = route !== active;
@@ -4639,14 +4658,19 @@ const shikeNavigation = (() => {
       document.querySelector('#arcade [data-arcade-panel]:not([hidden])')?.dispatchEvent(new Event('arcade-hide'));
     }
     active = route;
-    for (const view of views) view.hidden = view !== target;
+    for (const view of views) {
+      view.hidden = view !== target && !(narrow.matches && route === 'nutrition' && view === photo);
+    }
     for (const link of links) {
       if (link.dataset.route === route) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     if (changed || focus) {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (focus) target.querySelector('[data-view-heading]')?.focus({ preventScroll: true });
+      if (focus) {
+        const heading = narrow.matches && route === 'nutrition' ? photo : target;
+        heading.querySelector('[data-view-heading]')?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -4671,9 +4695,18 @@ const shikeNavigation = (() => {
   });
   window.addEventListener('hashchange', () => apply(location.hash));
   window.addEventListener('popstate', () => apply(location.hash));
-  apply(location.hash);
+  function syncLookupLayout() {
+    if (narrow.matches) photoFeedback.before(dishForm);
+    else dishFormNext.before(dishForm);
+    apply(location.hash);
+    window.dispatchEvent(new Event('shike-route'));
+  }
 
-  return { open };
+  if (narrow.addEventListener) narrow.addEventListener('change', syncLookupLayout);
+  else narrow.addListener(syncLookupLayout);
+  syncLookupLayout();
+
+  return { open, get active() { return active; } };
 })();
 
 
@@ -8410,8 +8443,7 @@ const gameRandom = (() => {
     plan: '定制食谱'
   };
   function currentView() {
-    const visible = [...document.querySelectorAll('[data-shike-view]')].find((el) => !el.hidden);
-    return visible ? visible.dataset.shikeView : 'lookup';
+    return shikeNavigation.active || 'lookup';
   }
   function announceRoute() {
     if (!live) return;
@@ -8428,7 +8460,7 @@ const gameRandom = (() => {
       if (el.dataset.tabView === view) { el.setAttribute('aria-current', 'page'); matched = true; }
       else el.removeAttribute('aria-current');
     });
-    // 拍照 / 小游戏没有独立标签，就把「更多」标成当前
+    // 小游戏没有独立标签，就把「更多」标成当前。
     const more = document.querySelector('.tabbar [data-tab-action="more"]');
     if (more) {
       if (matched) more.removeAttribute('aria-current');
@@ -8538,8 +8570,8 @@ const gameRandom = (() => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V21h13V9.8"/></svg>
       <span>今天</span>
     </a>
-    <a href="#dish-section" data-route="nutrition" data-tab-view="nutrition">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>
+    <a href="#photo-section" data-route="nutrition" data-tab-view="nutrition">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
       <span>查一查</span>
     </a>
     <a href="#plan" data-route="plan" data-tab-view="plan">
