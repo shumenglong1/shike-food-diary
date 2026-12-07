@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="输入食物名称，查询每 100 克的参考热量，并按实际重量换算。">
   <!-- 单文件版：样式合并成 head 里的一个 style 块，脚本按编号顺序排在页面底部（后面的依赖前面的） -->
@@ -3196,7 +3196,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
             <a class="fx-drop-route" role="menuitem" data-route="games" href="#arcade">小游戏<small>四款</small></a>
             <div class="fx-drop-route fx-sep-route" role="separator"></div>
             <button type="button" role="menuitem" data-fx="plan">定制食谱<small>算热量</small></button>
-            <button type="button" role="menuitem" data-fx="export">导出食谱 JSON</button>
+            <button type="button" role="menuitem" data-fx="export">导出食谱 XLS</button>
             <div class="fx-drop-sep" role="separator"></div>
             <button type="button" role="menuitem" data-fx="key">设置 API 密钥</button>
             <button type="button" role="menuitem" data-fx="clear">清空本机数据</button>
@@ -3366,11 +3366,11 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
   <h2 id="backup-title">数据备份</h2>
   <p class="field-note">备份饮食记录、自定义食物和四款小游戏的纪录。文件只在本机处理。</p>
   <div class="backup-actions">
-    <button class="primary" id="backup-import" type="button" aria-describedby="backup-hint">导入数据</button>
-    <button class="secondary" id="backup-export" type="button">导出备份</button>
+    <button class="primary" id="backup-import" type="button" aria-describedby="backup-hint">导入备份</button>
+    <button class="secondary" id="backup-export" type="button">导出 XLS</button>
   </div>
-  <input id="backup-file" type="file" accept=".json,application/json" hidden>
-  <p id="backup-hint" class="field-note">导入时选择之前保存的食刻备份 JSON 文件。</p>
+  <input id="backup-file" type="file" accept=".xls,.json,application/vnd.ms-excel,application/json" hidden>
+  <p id="backup-hint" class="field-note">导出 Excel 97–2003（.xls）备份。导入支持食刻导出的 .xls 和旧版 .json 备份。</p>
   <p class="field-note">导入会合并记录。同名自定义食物保留本机版本，游戏保留较高纪录。API 密钥独立保存。</p>
   <p id="backup-status" role="status" aria-live="polite"></p>
   <div class="vision-key-footer">
@@ -3746,7 +3746,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           <div class="plan-actions">
             <button class="primary" type="submit" id="plan-generate">生成减脂食谱</button>
             <button class="secondary" type="button" data-open-key aria-haspopup="dialog">API 密钥</button>
-            <button class="secondary" type="button" id="plan-export" disabled>导出 JSON</button>
+            <button class="secondary" type="button" id="plan-export" disabled>导出 XLS</button>
           </div>
           <p class="plan-status" id="plan-status" role="status" aria-live="polite"></p>
         </form>
@@ -7481,15 +7481,36 @@ const gameRandom = (() => {
     }
   });
 
-  exportBtn.addEventListener('click', () => {
-    if (!current) return;
-    const blob = new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = '食刻-减脂食谱-' + new Date(current.at).toISOString().slice(0, 10) + '.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  exportBtn.addEventListener('click', async () => {
+    if (!current || exportBtn.disabled) return;
+    const { plan, calc, profile, at } = current;
+    exportBtn.disabled = true;
+    setStatus('正在准备 XLS 食谱…');
+    try {
+      const xls = await shikeXls.load();
+      const book = xls.utils.book_new();
+      const date = new Date(at).toISOString();
+      const days = plan.days.map(day => [day.day, day.kcal, day.protein, day.fat, day.carb]);
+      const meals = plan.days.flatMap(day => day.meals.map(meal => [day.day, meal.slot, meal.time, meal.kcal, meal.tip]));
+      const foods = plan.days.flatMap(day => day.meals.flatMap(meal =>
+        meal.items.map(item => [day.day, meal.slot, item.food, item.grams, item.kcal])));
+      shikeXls.addTables(xls, book, '方案概览', ['项目', '数值'], [
+        ['生成时间', date], ['计划天数', plan.days.length], ['目标千卡／天', calc.target],
+        ['体重（公斤）', profile.weight], ['基础代谢（千卡）', calc.bmr], ['每日能量消耗（千卡）', calc.tdee],
+        ['蛋白质目标（克）', calc.protein], ['脂肪目标（克）', calc.fat], ['碳水目标（克）', calc.carb],
+        ['饮食偏好', profile.preference]
+      ], [22, 36]);
+      shikeXls.addTables(xls, book, '每日营养', ['日期', '千卡', '蛋白质（克）', '脂肪（克）', '碳水（克）'], days);
+      shikeXls.addTables(xls, book, '餐次安排', ['日期', '餐次', '时间', '千卡', '建议'], meals, [14, 14, 14, 12, 50]);
+      shikeXls.addTables(xls, book, '食材份量', ['日期', '餐次', '食物', '份量（克）', '千卡'], foods, [14, 14, 32, 15, 12]);
+      shikeXls.addTables(xls, book, '食谱备注', ['说明'], (plan.notes || []).map(note => [note]), [68]);
+      shikeXls.download(xls, book, '食刻-减脂食谱-' + date.slice(0, 10) + '.xls');
+      setStatus('已准备下载 XLS 食谱。');
+    } catch (error) {
+      setStatus('无法导出食谱。' + error.message, true);
+    } finally {
+      exportBtn.disabled = false;
+    }
   });
 
   restoreProfile();
@@ -8672,6 +8693,97 @@ const gameRandom = (() => {
   }, { capture: true });
 })();
 </script>
+<script id="shike-xls">
+const shikeXls = (() => {
+  // SheetJS CE is served locally and fetched only when opening or creating an XLS.
+  const maxBytes = 20 * 1024 * 1024;
+  const rowsPerSheet = 65535;
+  const signature = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+  let loading;
+
+  function load() {
+    if (!loading) {
+      loading = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'assets/xlsx-0.20.3.full.min.js';
+        script.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
+        script.onload = () => window.XLSX?.version === '0.20.3' ? resolve(window.XLSX) : fail();
+        script.onerror = fail;
+        document.head.append(script);
+        function fail() {
+          script.remove();
+          reject(new Error('Excel 文件组件加载失败，请稍后重试。'));
+        }
+      }).catch(error => {
+        loading = null;
+        throw error;
+      });
+    }
+    return loading;
+  }
+
+  function tableName(name, page) {
+    return page === 1 ? name : name + ' ' + page;
+  }
+
+  function addTables(xls, book, name, header, rows, widths = header.map(() => 18)) {
+    for (let offset = 0; offset < Math.max(rows.length, 1); offset += rowsPerSheet) {
+      const page = rows.slice(offset, offset + rowsPerSheet);
+      if (page.some(row => row.some(value => typeof value === 'string' && value.length > 4000))) {
+        throw new Error('有单元格内容过长，无法保存为 XLS。');
+      }
+      const sheet = xls.utils.aoa_to_sheet([header, ...page]);
+      sheet['!cols'] = widths.map(wch => ({ wch }));
+      xls.utils.book_append_sheet(book, sheet, tableName(name, 1 + offset / rowsPerSheet));
+    }
+  }
+
+  function readTables(xls, book, name, header) {
+    const rows = [];
+    const count = book.SheetNames.filter(sheet => sheet === name || sheet.startsWith(name + ' ')).length;
+    if (count === 0) throw new Error('备份缺少「' + name + '」工作表。');
+    for (let page = 1; page <= count; page++) {
+      const sheet = book.Sheets[tableName(name, page)];
+      const range = sheet?.['!ref'] && xls.utils.decode_range(sheet['!ref']);
+      if (!range || range.s.r !== 0 || range.s.c !== 0 || range.e.c !== header.length - 1) {
+        throw new Error('「' + name + '」工作表格式有误。');
+      }
+      const [first, ...data] = xls.utils.sheet_to_json(sheet, { header: 1, raw: true, blankrows: false });
+      if (!first || !header.every((value, column) => first[column] === value)) {
+        throw new Error('「' + name + '」工作表表头有误。');
+      }
+      for (const row of data) rows.push(row);
+    }
+    return rows;
+  }
+
+  function open(xls, bytes) {
+    if (!signature.every((value, index) => value === bytes[index])) {
+      throw new Error('请选择 Excel 97–2003（.xls）格式的食刻备份。');
+    }
+    try {
+      return xls.read(bytes, { type: 'array', sheetRows: rowsPerSheet + 1, cellFormula: false, cellHTML: false, cellText: false });
+    } catch {
+      throw new Error('无法读取 XLS 文件，请检查文件是否完整或受密码保护。');
+    }
+  }
+
+  function download(xls, book, filename) {
+    const data = xls.write(book, { bookType: 'biff8', type: 'array', bookSST: true });
+    if (data.byteLength > maxBytes) throw new Error('文件超过 20 MB。');
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  return { load, addTables, readTables, open, download, maxBytes };
+})();
+</script>
 <script id="shike-backup">
 (() => {
   const $ = id => document.getElementById(id);
@@ -8681,7 +8793,11 @@ const gameRandom = (() => {
   const status = $('backup-status');
   const launcher = $('backup-open');
   const receiptKey = 'shike-backup-receipt';
-  const maxBytes = 20 * 1024 * 1024;
+  const backupExport = $('backup-export');
+  const metadataColumns = ['项目', '数值'];
+  const diaryColumns = ['日期', '食物名称', '份量（克）', '每 100 克千卡', '记录时间（UTC）'];
+  const customColumns = ['食物名称', '每 100 克千卡'];
+  const gameColumns = ['纪录编号', '分段序号', '保存值'];
   let pending;
   let readVersion = 0;
 
@@ -8739,39 +8855,69 @@ const gameRandom = (() => {
     try { return JSON.parse(raw); } catch { return null; }
   }
 
-  function exportBackup() {
+  function exportBook(xls, diary, gameData) {
+    const book = xls.utils.book_new();
+    shikeXls.addTables(xls, book, '备份说明', metadataColumns, [
+      ['格式', 'shike-backup'], ['版本', 1], ['导出时间（UTC）', new Date().toISOString()]
+    ], [24, 34]);
+    shikeXls.addTables(xls, book, '饮食记录', diaryColumns,
+      diary.entries.map(entry => [entry.day, entry.name, entry.grams, entry.kcal, entry.at]), [14, 32, 15, 20, 30]);
+    shikeXls.addTables(xls, book, '自定义食物', customColumns,
+      diary.custom.map(food => [food.name, food.kcal]), [32, 20]);
+    const scores = Object.entries(gameData).flatMap(([key, value]) =>
+      JSON.stringify(value).match(/[\s\S]{1,1500}/gu).map((part, index) => [key, index + 1, part]));
+    shikeXls.addTables(xls, book, '游戏纪录', gameColumns, scores, [32, 15, 48]);
+    return book;
+  }
+
+  async function exportBackup() {
+    backupExport.disabled = true;
+    status.textContent = '正在准备 XLS 备份…';
     try {
+      const xls = await shikeXls.load();
       const gameData = {};
       for (const [key, valid] of games) {
         const value = readJSON(localStorage.getItem(key));
         if (valid(value)) gameData[key] = value;
       }
-      const backup = {
-        format: 'shike-backup',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        diary: diaryData(state),
-        games: gameData
-      };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      if (blob.size > maxBytes) throw new Error('备份超过 20 MB。');
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = '食刻备份-' + today() + '.json';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      status.textContent = '已准备下载 ' + link.download + '。';
+      const book = exportBook(xls, diaryData(state), gameData);
+      const filename = '食刻备份-' + today() + '.xls';
+      shikeXls.download(xls, book, filename);
+      status.textContent = '已准备下载 ' + filename + '。';
     } catch (error) {
       status.textContent = '无法导出备份。' + (error.name === 'SecurityError' ? '浏览器禁止读取本机数据。' : error.message);
+    } finally {
+      backupExport.disabled = false;
     }
+  }
+
+  async function readBackupFile(file) {
+    if (file.size > shikeXls.maxBytes) throw new Error('请选择不超过 20 MB 的备份文件。');
+    if (/\.json$/i.test(file.name)) return readJSON(await file.text());
+    if (!/\.xls$/i.test(file.name)) throw new Error('请选择食刻的 .xls 备份，或旧版 .json 备份。');
+    const xls = await shikeXls.load();
+    const book = shikeXls.open(xls, new Uint8Array(await file.arrayBuffer()));
+    const metadata = new Map(shikeXls.readTables(xls, book, '备份说明', metadataColumns));
+    const entries = shikeXls.readTables(xls, book, '饮食记录', diaryColumns)
+      .map(([day, name, grams, kcal, at]) => ({ day, name, grams, kcal, at }));
+    const custom = shikeXls.readTables(xls, book, '自定义食物', customColumns)
+      .map(([name, kcal]) => ({ name, kcal }));
+    const gameKeys = new Set(games.map(([key]) => key));
+    const segments = new Map();
+    for (const [key, index, part] of shikeXls.readTables(xls, book, '游戏纪录', gameColumns)) {
+      if (!gameKeys.has(key) || typeof part !== 'string') throw new Error('游戏纪录格式有误。');
+      if (!segments.has(key)) segments.set(key, []);
+      const parts = segments.get(key);
+      if (index !== parts.length + 1) throw new Error('游戏纪录的分段顺序有误。');
+      parts.push(part);
+    }
+    const gameData = Object.fromEntries(Array.from(segments, ([key, parts]) => [key, readJSON(parts.join(''))]));
+    return { format: metadata.get('格式'), version: metadata.get('版本'), diary: { entries, custom }, games: gameData };
   }
 
   function parseBackup(value) {
     if (!isObject(value) || value.format !== 'shike-backup' || value.version !== 1 || !isObject(value.games)) {
-      throw new Error('请选择从食刻导出的备份 JSON 文件。');
+      throw new Error('请选择从食刻导出的 XLS 备份文件或旧版 JSON 备份。');
     }
     const gameData = {};
     for (const [key, valid] of games) {
@@ -8877,10 +9023,9 @@ const gameRandom = (() => {
     if (!file) { status.textContent = ''; return; }
     status.textContent = '正在读取备份…';
     try {
-      if (file.size > maxBytes) throw new Error('请选择不超过 20 MB 的备份文件。');
-      const json = readJSON(await file.text());
+      const value = await readBackupFile(file);
       if (version !== readVersion) return;
-      pending = parseBackup(json);
+      pending = parseBackup(value);
       status.textContent = '备份包含 ' + pending.diary.entries.length + ' 条饮食记录、' +
         pending.diary.custom.length + ' 项自定义食物、' + Object.keys(pending.games).length + ' 组游戏纪录。';
       apply.hidden = false;
