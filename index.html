@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com https://dashscope.aliyuncs.com https://api.moonshot.cn; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="输入食物名称，查询每 100 克的参考热量，并按实际重量换算。">
   <!-- 单文件版：样式合并成 head 里的一个 style 块，脚本按编号顺序排在页面底部（后面的依赖前面的） -->
-  <title>食刻 · DeepSeek 拍照识别版</title>
+  <title>食刻 · 食物热量与饮食记录</title>
   <style>
 /* 注意：下面各章节的先后顺序就是层叠优先级（设计令牌 → 今天面板 → 移动端 → 无障碍），不要随意调换。 */
 /* ═══ 00-base ═══ */
@@ -257,6 +257,11 @@ footer a { display: inline-block; margin-inline-start: 8px; color: var(--forest)
 .vision-key-label { display: block; margin-top: 17px; margin-bottom: 5px; font-weight: 650; }
 .vision-key-input { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 10px; font: inherit; }
 .vision-key-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+#vision-key-dialog .vision-key-input { min-height: 44px; font-size: 16px; }
+#vision-key-dialog .vision-key-footer button, .ai-key-tools > * { min-height: 44px; }
+.ai-key-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.ai-key-tools a { display: inline-flex; align-items: center; color: inherit; }
+#ai-settings-status:empty { display: none; }
 @media (max-width: 660px) {
   .topbar-inner { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding-block: 8px; }
   .topbar nav { grid-column: 1 / -1; grid-row: 2; }
@@ -3198,14 +3203,14 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
             <button type="button" role="menuitem" data-fx="plan">定制食谱<small>算热量</small></button>
             <button type="button" role="menuitem" data-fx="export">导出食谱 XLS</button>
             <div class="fx-drop-sep" role="separator"></div>
-            <button type="button" role="menuitem" data-fx="key">设置 API 密钥</button>
+            <button type="button" role="menuitem" data-fx="key">AI 设置</button>
             <button type="button" role="menuitem" data-fx="clear">清空本机数据</button>
           </div>
         </div>
       </nav>
       <div class="header-actions">
         <button id="backup-open" class="secondary" type="button" aria-haspopup="dialog" aria-controls="backup-dialog">数据备份</button>
-        <button type="button" class="secondary vision-header-key" data-open-key aria-haspopup="dialog">API 密钥</button>
+        <button type="button" class="secondary vision-header-key" data-open-key aria-haspopup="dialog">AI 设置</button>
       </div>
     </div>
   </header>
@@ -3245,12 +3250,12 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           <label>最多做多久 <select id="fridge-time"><option value="10">10 分钟</option><option value="15" selected>15 分钟</option><option value="25">25 分钟</option><option value="40">40 分钟</option></select></label>
           <label class="fridge-check"><input type="checkbox" id="fridge-one-pot">最多用一口锅</label>
         </div>
-        <p class="field-note">默认有油、盐和水。AI 生成时会把所选食材和做菜限制发送给 DeepSeek。</p>
+        <p class="field-note">默认有油、盐和水。AI 生成时会把食材和做菜限制发送给 <span data-ai-provider-name>DeepSeek</span>。</p>
         <div class="fridge-buttons">
           <button id="fridge-draw" class="primary" type="submit">开盲盒</button>
           <button id="fridge-demo" class="secondary" type="button">试一组</button>
           <button id="fridge-clear" class="secondary" type="button">清空食材</button>
-          <button id="fridge-key" class="secondary" type="button" data-open-key aria-haspopup="dialog">API 密钥</button>
+          <button id="fridge-key" class="secondary" type="button" data-open-key aria-haspopup="dialog">AI 设置</button>
         </div>
       </form>
       <p id="fridge-status" role="status"></p>
@@ -3380,14 +3385,26 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
 </dialog>
 <dialog class="vision-key-dialog" id="vision-key-dialog" aria-labelledby="vision-key-title">
       <form id="vision-key-form" autocomplete="off">
-        <h2 id="vision-key-title">DeepSeek API 密钥</h2>
-        <p id="vision-key-description" class="field-note">密钥保存在本机浏览器，只用于请求 api.deepseek.com；公用电脑用完请点「清除密钥」。</p>
+        <h2 id="vision-key-title">AI 设置</h2>
+        <p id="vision-key-description" class="field-note">每家服务的密钥分别保存在当前浏览器。AI 功能会把所需数据发送给你选中的服务商。</p>
+        <label class="vision-key-label" for="ai-provider">AI 服务商</label>
+        <select class="vision-key-input" id="ai-provider" aria-describedby="ai-provider-profile">
+          <option value="deepseek">DeepSeek</option>
+          <option value="qwen">通义千问（阿里云百炼）</option>
+          <option value="kimi">Kimi（月之暗面）</option>
+        </select>
+        <p id="ai-provider-profile" class="field-note"></p>
         <label class="vision-key-label" for="vision-key">API 密钥</label>
-        <input class="vision-key-input" type="password" id="vision-key" placeholder="粘贴你的 DeepSeek API 密钥" autocomplete="off" spellcheck="false" aria-describedby="vision-key-description" required>
-        <div class="vision-key-footer">
+        <input class="vision-key-input" type="password" id="vision-key" maxlength="400" autocomplete="off" spellcheck="false" aria-describedby="vision-key-description">
+        <div class="ai-key-tools">
+          <a id="ai-provider-console" target="_blank" rel="noopener noreferrer">获取密钥</a>
           <button type="button" id="vision-key-clear" class="secondary" hidden>清除密钥</button>
+        </div>
+        <p id="ai-settings-status" class="field-note" role="status"></p>
+        <div class="vision-key-footer">
           <button type="button" id="vision-key-cancel" class="secondary">取消</button>
-          <button type="submit" class="primary">应用密钥</button>
+          <button type="button" id="ai-provider-test" class="secondary">测试连接</button>
+          <button type="submit" class="primary">保存并使用</button>
         </div>
       </form>
     </dialog>
@@ -3397,11 +3414,11 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
         <h2 id="photo-title" data-view-heading tabindex="-1">拍照识别与热量估算</h2>
         <div class="vision-key-actions">
           <span id="vision-key-status" role="status">未设置密钥</span>
-          <button type="button" class="secondary" data-open-key aria-haspopup="dialog">设置 API 密钥</button>
+          <button type="button" class="secondary" data-open-key aria-haspopup="dialog">AI 设置</button>
         </div>
       </div>
       <form id="vision-form" autocomplete="off">
-        <p id="vision-network-note" class="field-note">点「开始识别」后，压缩照片会发送给 DeepSeek。</p>
+        <p id="vision-network-note" class="field-note">点「开始识别」后，压缩照片会发送给 <span data-ai-provider-name>DeepSeek</span>。</p>
         <div class="photo-actions vision-actions">
           <label class="photo-action secondary">拍照<input type="file" accept="image/*" capture="environment" class="visually-hidden photo-input" aria-label="拍照"></label>
           <label class="photo-action secondary">选择照片<input type="file" accept="image/*" class="visually-hidden photo-input" aria-label="选择照片"></label>
@@ -3465,10 +3482,10 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
         <form id="label-read-form">
           <label for="label-text">包装上的营养成分表</label>
           <textarea id="label-text" rows="4" maxlength="3000" placeholder="例：每 100 克，能量 1600 千焦，蛋白质 8 克，钠 300 毫克；净含量 80 克" required></textarea>
-          <p class="field-note">点击「用 DeepSeek 读取」后，上面的文字会发送给 DeepSeek。</p>
+          <p class="field-note">点击「AI 读取标签」后，上面的文字会发送给 <span data-ai-provider-name>DeepSeek</span>。</p>
           <div class="label-actions">
-            <button id="label-read" class="primary" type="submit">用 DeepSeek 读取</button>
-            <button class="secondary" type="button" data-open-key aria-haspopup="dialog">API 密钥</button>
+            <button id="label-read" class="primary" type="submit">AI 读取标签</button>
+            <button class="secondary" type="button" data-open-key aria-haspopup="dialog">AI 设置</button>
           </div>
           <p id="label-status" class="field-note" role="status"></p>
         </form>
@@ -3694,7 +3711,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
     <section class="plan" id="plan" data-shike-view="plan" hidden aria-labelledby="plan-title">
       <div class="section-heading">
         <h2 id="plan-title" data-view-heading tabindex="-1">定制减脂食谱</h2>
-        <span>填身高体重，算出每日热量，再由 DeepSeek 排一天到七天的吃法</span>
+        <span>填身高体重，算出每日热量，再由 <span data-ai-provider-name>DeepSeek</span> 生成 1–7 天食谱</span>
       </div>
       <div class="plan-layout">
         <form class="plan-card" id="plan-form" autocomplete="off">
@@ -3745,7 +3762,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           </div>
           <div class="plan-actions">
             <button class="primary" type="submit" id="plan-generate">生成减脂食谱</button>
-            <button class="secondary" type="button" data-open-key aria-haspopup="dialog">API 密钥</button>
+            <button class="secondary" type="button" data-open-key aria-haspopup="dialog">AI 设置</button>
             <button class="secondary" type="button" id="plan-export" disabled>导出 XLS</button>
           </div>
           <p class="plan-status" id="plan-status" role="status" aria-live="polite"></p>
@@ -4945,7 +4962,7 @@ function setSelection(food) {
     source.append(link);
   }
   if (food.source === 'home') source.textContent = '按家常示例配方估算，实际热量随用油量和做法变化。';
-  if (food.source === 'deepseek') source.textContent = 'DeepSeek 参考估算，可按实际重量换算。';
+  if (food.source === 'deepseek' || food.source === 'ai-estimate') source.textContent = 'AI 参考估算，可按实际重量换算。';
   if (food.source === 'workbuddy') source.textContent = '来自 WorkBuddy 原版的示例配方估算。';
   updateEnergy();
 }
@@ -5376,34 +5393,220 @@ renderDiary();
 </script>
 <script>
 /* 10-vision */
-const shikeDeepSeek = (() => {
-  const storage = 'shike-deepseek-key';
-  let key = '';
-  try { key = (localStorage.getItem(storage) || '').trim(); } catch {}
+const shikeAi = (() => {
+  const preferenceKey = 'shike-ai-provider-v1';
+  const providers = {
+    deepseek: {
+      name: 'DeepSeek', model: 'deepseek-flash', storage: 'shike-deepseek-key',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      consoleUrl: 'https://platform.deepseek.com/api_keys',
+      options: { thinking: { type: 'disabled' } },
+    },
+    qwen: {
+      name: '通义千问', model: 'qwen3.6-flash', storage: 'shike-qwen-key',
+      endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+      consoleUrl: 'https://bailian.console.aliyun.com/',
+      options: { enable_thinking: false },
+    },
+    kimi: {
+      name: 'Kimi', model: 'kimi-k2.6', storage: 'shike-kimi-key',
+      endpoint: 'https://api.moonshot.cn/v1/chat/completions',
+      consoleUrl: 'https://platform.kimi.com/',
+      options: { thinking: { type: 'disabled' } },
+    },
+  };
+
+  function read(key) {
+    try { return (localStorage.getItem(key) || '').trim(); } catch { return ''; }
+  }
+
+  function store(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+      return true;
+    } catch { return false; }
+  }
+
+  const keys = Object.fromEntries(Object.entries(providers).map(([id, provider]) => [id, read(provider.storage)]));
+  let selected = read(preferenceKey);
+  if (!Object.hasOwn(providers, selected)) selected = 'deepseek';
+
+  function configuration(id = selected) {
+    return { id, ...providers[id], key: keys[id] };
+  }
+
+  function apply(id, key) {
+    selected = id;
+    const preferenceSaved = store(preferenceKey, id);
+    if (key) keys[id] = key;
+    const keySaved = store(providers[id].storage, keys[id]);
+    window.dispatchEvent(new Event('shike-ai-change'));
+    return preferenceSaved && keySaved;
+  }
+
+  function clear(id) {
+    keys[id] = '';
+    const saved = store(providers[id].storage, '');
+    window.dispatchEvent(new Event('shike-ai-change'));
+    return saved;
+  }
+
+  function errorText(config, code) {
+    if (code === 401 || code === 403) return '认证失败，请检查 ' + config.name + ' 的 API 密钥和模型权限。';
+    if (code === 402) return config.name + ' API 余额不足，请检查账户。';
+    if (code === 429) return config.name + ' 请求过于频繁或额度已用完，请稍后重试。';
+    if (code === 404) return config.name + ' 找不到所选模型或接口，请确认账号的模型权限。';
+    return config.name + ' 请求失败（HTTP ' + code + '）。';
+  }
+
+  async function complete(config, { messages, maxTokens, signal, temperature, json = true }) {
+    const body = { model: config.model, messages, max_tokens: maxTokens, ...config.options };
+    if (json && config.id !== 'kimi') body.response_format = { type: 'json_object' };
+    if (temperature != null && config.id !== 'kimi') body.temperature = temperature;
+    const response = await fetch(config.endpoint, {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'error',
+      signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + config.key },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw new Error(errorText(config, response.status));
+    const data = await response.json().catch(() => null);
+    const content = data?.choices?.[0]?.message?.content;
+    if (typeof content !== 'string' || !content.trim()) throw new Error(config.name + ' 未返回可读内容，请重试。');
+    return content;
+  }
+
   return {
-    endpoint: 'https://api.deepseek.com/chat/completions',
-    model: 'deepseek-flash',
-    getKey: () => key,
-    setKey(value) {
-      key = value;
-      try {
-        if (value) localStorage.setItem(storage,value);
-        else localStorage.removeItem(storage);
-        return true;
-      } catch { return false; }
-    }
+    configuration, apply, clear, complete,
+    clearAll() {
+      for (const id of Object.keys(providers)) clear(id);
+      store(preferenceKey, '');
+    },
   };
 })();
 
 (() => {
-  const endpoint = shikeDeepSeek.endpoint;
+  const $ = id => document.getElementById(id);
+  const dialog = $('vision-key-dialog');
+  const form = $('vision-key-form');
+  const provider = $('ai-provider');
+  const profile = $('ai-provider-profile');
+  const key = $('vision-key');
+  const clear = $('vision-key-clear');
+  const access = $('ai-provider-console');
+  const test = $('ai-provider-test');
+  const status = $('ai-settings-status');
+  const activeStatus = $('vision-key-status');
+  let connection;
+
+  function renderActive() {
+    const config = shikeAi.configuration();
+    activeStatus.textContent = config.name + (config.key ? ' · 已设置密钥' : ' · 未设置密钥');
+    activeStatus.classList.toggle('is-set', Boolean(config.key));
+    for (const node of document.querySelectorAll('[data-ai-provider-name]')) node.textContent = config.name;
+  }
+
+  function resetTest() {
+    connection?.abort();
+    connection = null;
+    test.disabled = false;
+  }
+
+  function renderChoice() {
+    resetTest();
+    const config = shikeAi.configuration(provider.value);
+    const active = shikeAi.configuration().id === config.id;
+    const host = new URL(config.endpoint).hostname;
+    profile.textContent = (active ? '当前使用 · ' : '') + config.model + ' · ' + host;
+    access.href = config.consoleUrl;
+    clear.hidden = !config.key;
+    key.value = '';
+    key.setCustomValidity('');
+    key.placeholder = config.key ? '已保存，留空可继续使用' : '粘贴 ' + config.name + ' 的 API 密钥';
+    status.textContent = '';
+  }
+
+  function readKey() {
+    const value = key.value.trim();
+    const stored = shikeAi.configuration(provider.value).key;
+    if (/\s/.test(value) || !(value || stored)) {
+      key.setCustomValidity('请填写所选服务商的完整 API 密钥。');
+      key.reportValidity();
+      return null;
+    }
+    return value || stored;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    provider.value = shikeAi.configuration().id;
+    renderChoice();
+    dialog.showModal();
+    provider.focus();
+  }
+
+  for (const button of document.querySelectorAll('[data-open-key]')) button.addEventListener('click', open);
+  window.addEventListener('shike-ai-change', renderActive);
+  $('vision-key-cancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    resetTest();
+    key.value = '';
+    key.setCustomValidity('');
+  });
+  provider.addEventListener('change', renderChoice);
+  key.addEventListener('input', () => key.setCustomValidity(''));
+  clear.addEventListener('click', () => {
+    const config = shikeAi.configuration(provider.value);
+    const saved = shikeAi.clear(config.id);
+    renderChoice();
+    status.textContent = saved ? '已清除 ' + config.name + ' 的密钥。' : '本次会话的密钥已清除，浏览器未能更新存储。';
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = readKey();
+    if (!value) return;
+    if (shikeAi.apply(provider.value, value)) {
+      dialog.close();
+    } else {
+      renderChoice();
+      status.textContent = '浏览器无法写入本地存储，当前设置仅在本次打开时可用。';
+    }
+  });
+  test.addEventListener('click', async () => {
+    const value = readKey();
+    if (!value || connection) return;
+    const config = { ...shikeAi.configuration(provider.value), key: value };
+    const controller = new AbortController();
+    connection = controller;
+    const timer = setTimeout(() => controller.abort(), 20000);
+    status.textContent = '正在测试 ' + config.name + '…';
+    test.disabled = true;
+    try {
+      await shikeAi.complete(config, {
+        messages: [{ role: 'user', content: '请只回复 OK。' }],
+        maxTokens: 32, json: false, signal: controller.signal,
+      });
+      if (connection === controller) status.textContent = config.name + ' 连接成功。点「保存并使用」即可切换。';
+    } catch (error) {
+      if (connection !== controller) return;
+      status.textContent = error.name === 'AbortError' ? '测试超时，请检查网络后重试。'
+        : error instanceof TypeError ? '浏览器无法连接 ' + config.name + '，请检查网络。' : error.message;
+    } finally {
+      clearTimeout(timer);
+      if (connection === controller) {
+        connection = null;
+        test.disabled = false;
+      }
+    }
+  });
+  renderActive();
+})();
+
+(() => {
   const form = document.querySelector('#vision-form');
-  const keyInput = document.querySelector('#vision-key');
-  const keyDialog = document.querySelector('#vision-key-dialog');
-  const keyForm = document.querySelector('#vision-key-form');
-  const keyStatus = document.querySelector('#vision-key-status');
-  const keyClear = document.querySelector('#vision-key-clear');
-  let apiKey = shikeDeepSeek.getKey();
   const run = document.querySelector('#vision-run');
   const status = document.querySelector('#photo-status');
   const feedback = document.querySelector('#photo-feedback');
@@ -5428,53 +5631,12 @@ const shikeDeepSeek = (() => {
   let previewUrl;
   let activeRequest;
 
-  function openKeyDialog() {
-    if (keyDialog.open) return;
-    keyForm.reset();
-    keyInput.setCustomValidity('');
-    keyInput.placeholder = apiKey ? '粘贴新密钥以替换当前密钥' : '粘贴你的 DeepSeek API 密钥';
-    keyClear.hidden = !apiKey;
-    keyDialog.showModal();
-    keyInput.focus();
-  }
-
-  function applyKey(key) {
-    activeRequest?.abort();
+  window.addEventListener('shike-ai-change', () => {
+    if (!activeRequest) return;
+    activeRequest.abort();
     activeRequest = null;
-    apiKey = key;
-    const saved = shikeDeepSeek.setKey(key);
-    keyStatus.textContent = apiKey ? (saved ? '密钥已设置' : '密钥仅在本次打开时可用') : '未设置密钥';
-    keyStatus.classList.toggle('is-set', Boolean(apiKey));
     run.disabled = !selectedFile;
-    if (selectedFile) {
-      resetResults();
-      status.textContent = apiKey ? '密钥已设置，可以开始识别。' : '请先设置 API 密钥。';
-    }
-    keyForm.reset();
-    keyDialog.close();
-  }
-
-  if (apiKey) {
-    keyStatus.textContent = '密钥已设置';
-    keyStatus.classList.add('is-set');
-  }
-
-  for (const button of document.querySelectorAll('[data-open-key]')) {
-    button.addEventListener('click', openKeyDialog);
-  }
-  document.querySelector('#vision-key-cancel').addEventListener('click', () => keyDialog.close());
-  keyDialog.addEventListener('close', () => keyForm.reset());
-  keyClear.addEventListener('click', () => applyKey(''));
-  keyInput.addEventListener('input', () => keyInput.setCustomValidity(''));
-  keyForm.addEventListener('submit', event => {
-    event.preventDefault();
-    const key = keyInput.value.trim();
-    if (!key || /\s/.test(key)) {
-      keyInput.setCustomValidity('请粘贴完整的 API 密钥，密钥中不能有空格。');
-      keyInput.reportValidity();
-      return;
-    }
-    applyKey(key);
+    status.textContent = 'AI 设置已更新，请重新开始识别。';
   });
 
   function resetResults() {
@@ -5501,7 +5663,7 @@ const shikeDeepSeek = (() => {
     previewUrl = URL.createObjectURL(selectedFile);
     preview.src = previewUrl;
     preview.hidden = false;
-    status.textContent = apiKey ? '照片已选好，可以开始识别。' : '照片已选好，请先设置 API 密钥。';
+    status.textContent = shikeAi.configuration().key ? '照片已选好，可以开始识别。' : '照片已选好，请先设置 API 密钥。';
   }
 
   async function compressPhoto(file) {
@@ -5535,13 +5697,13 @@ const shikeDeepSeek = (() => {
 
   function parseFoods(content) {
     if (typeof content !== 'string' || !content.trim()) {
-      throw new Error('DeepSeek 没有返回可读结果，请重试或换一张照片。');
+      throw new Error('AI 没有返回可读结果，请重试或换一张照片。');
     }
     let parsed;
     try {
       parsed = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ''));
     } catch {
-      throw new Error('DeepSeek 返回的结果格式有误，请重试。');
+      throw new Error('AI 返回的结果格式有误，请重试。');
     }
     if (!Array.isArray(parsed?.foods)) throw new Error('识别结果格式有误，请重试。');
 
@@ -5574,7 +5736,7 @@ const shikeDeepSeek = (() => {
     }
     weight.value = grams ?? '';
     setSelection({ category: '自定义', aliases: '', ...food, name, kcal: density,
-      source: food?.kcal === density ? food.source : 'deepseek' });
+      source: food?.kcal === density ? food.source : 'ai-estimate' });
     document.querySelector('#converter').scrollIntoView({ block: 'start' });
     weight.focus({ preventScroll: true });
   }
@@ -5639,7 +5801,7 @@ const shikeDeepSeek = (() => {
       estimated.textContent = food ? '约 ' + numberFormat.format(calories(food.kcal, food.grams)) + ' 千卡' : '— 千卡';
       const match = findDiaryFood(name.input.value.trim());
       hint.textContent = match?.kcal === density.input.valueAsNumber ? '食物库参考'
-        : name.input.value.trim() === item.name && item.density === density.input.valueAsNumber ? 'DeepSeek 估算'
+        : name.input.value.trim() === item.name && item.density === density.input.valueAsNumber ? 'AI 估算'
         : density.input.value ? '手动填写' : '请填写每 100 克千卡';
     }
 
@@ -5698,21 +5860,14 @@ const shikeDeepSeek = (() => {
     refreshReview();
   }
 
-  function apiError(code) {
-    if (code === 401 || code === 403) return '认证失败，请检查 DeepSeek API 密钥和接口权限。';
-    if (code === 402) return 'DeepSeek API 余额不足，请确认账户余额。';
-    if (code === 429) return '请求过于频繁，请稍后重试。';
-    return `DeepSeek 请求失败（HTTP ${code}）。请稍后重试。`;
-  }
-
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!selectedFile || activeRequest) return;
-    if (!apiKey) {
-      openKeyDialog();
+    const config = shikeAi.configuration();
+    if (!config.key) {
+      document.querySelector('#photo-section [data-open-key]').click();
       return;
     }
-    const key = apiKey;
 
     const controller = new AbortController();
     activeRequest = controller;
@@ -5720,38 +5875,27 @@ const shikeDeepSeek = (() => {
     const timer = setTimeout(() => controller.abort(), 90_000);
     run.disabled = true;
     resetResults();
-    status.textContent = '正在压缩照片并连接 DeepSeek…';
+    status.textContent = '正在压缩照片并连接 ' + config.name + '…';
     try {
       const image = await compressPhoto(file);
       if (activeRequest !== controller) return;
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'omit',
-        redirect: 'error',
+      const content = await shikeAi.complete(config, {
+        maxTokens: 1000,
         signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: shikeDeepSeek.model,
-          max_tokens: 1000,
-          thinking: { type: 'disabled' },
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: prompt },
-            { role: 'user', content: [
-              { type: 'text', text: '识别照片中的食物，并按要求输出 json。' },
-              { type: 'image_url', image_url: { url: image, detail: 'low' } }
-            ] }
-          ]
-        })
+        messages: [
+          { role: 'system', content: prompt },
+          { role: 'user', content: [
+            { type: 'text', text: '识别照片中的食物，并按要求输出 json。' },
+            { type: 'image_url', image_url: { url: image } }
+          ] }
+        ]
       });
-      if (!response.ok) throw new Error(apiError(response.status));
-      const data = await response.json();
-      if (activeRequest === controller) showFoods(parseFoods(data.choices?.[0]?.message?.content));
+      if (activeRequest === controller) showFoods(parseFoods(content));
     } catch (error) {
       if (activeRequest !== controller) return;
       status.textContent = error.name === 'AbortError'
-        ? 'DeepSeek 响应超时，请稍后重试。'
-        : error instanceof TypeError ? '无法连接 DeepSeek，请检查网络后重试。' : error.message;
+        ? config.name + ' 响应超时，请稍后重试。'
+        : error instanceof TypeError ? '无法连接 ' + config.name + '，请检查网络后重试。' : error.message;
     } finally {
       clearTimeout(timer);
       if (activeRequest === controller) {
@@ -7081,7 +7225,6 @@ const gameRandom = (() => {
 <script>
 /* 16-plan */
 (() => {
-  const ENDPOINT = shikeDeepSeek.endpoint;
   const PROFILE_KEY = 'shike-plan-profile-v1';
   const HISTORY_KEY = 'shike-plan-history-v1';
   const DIARY_KEY = 'shike-diary-v1';
@@ -7254,14 +7397,6 @@ const gameRandom = (() => {
     ].filter(Boolean).join('\n');
   }
 
-  function apiError(code) {
-    if (code === 401 || code === 403) return '认证失败，请检查 DeepSeek API 密钥。';
-    if (code === 402) return 'DeepSeek 账户余额不足。';
-    if (code === 429) return '请求太频繁，等一会儿再试。';
-    if (code >= 500) return 'DeepSeek 服务暂时不可用（HTTP ' + code + '）。';
-    return '请求失败：HTTP ' + code;
-  }
-
   function parsePlan(text) {
     if (!text) throw new Error('模型没有返回内容，请重试。');
     let body = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
@@ -7423,9 +7558,9 @@ const gameRandom = (() => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (request) return;
-    const key = shikeDeepSeek.getKey();
-    if (!key) {
-      setStatus('先设置 DeepSeek API 密钥，密钥保存在本机浏览器。', true);
+    const config = shikeAi.configuration();
+    if (!config.key) {
+      setStatus('先设置 ' + config.name + ' 的 API 密钥。', true);
       document.querySelector('#plan [data-open-key]')?.click();
       return;
     }
@@ -7435,29 +7570,18 @@ const gameRandom = (() => {
     const timer = setTimeout(() => controller.abort(), 180000);
     generateBtn.disabled = true;
     generateBtn.textContent = '生成中…';
-    setStatus('正在让 DeepSeek 排 ' + profile.days + ' 天食谱，通常 10–40 秒。');
+    setStatus('正在让 ' + config.name + ' 生成 ' + profile.days + ' 天食谱…');
     try {
-      const response = await fetch(ENDPOINT, {
-        method: 'POST',
-        credentials: 'omit',
-        redirect: 'error',
+      const content = await shikeAi.complete(config, {
         signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-        body: JSON.stringify({
-          model: shikeDeepSeek.model,
-          max_tokens: profile.days > 3 ? 8000 : 4500,
-          thinking: { type: 'disabled' },
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: '你是注册营养师，输出严格符合要求结构的 json，不输出多余文字。' },
-            { role: 'user', content: buildPrompt(profile, calc) }
-          ]
-        })
+        maxTokens: profile.days > 3 ? 8000 : 4500,
+        messages: [
+          { role: 'system', content: '你是注册营养师，输出严格符合要求结构的 json，不输出多余文字。' },
+          { role: 'user', content: buildPrompt(profile, calc) }
+        ]
       });
-      if (!response.ok) throw new Error(apiError(response.status));
-      const data = await response.json();
       if (request !== controller) return;
-      const plan = parsePlan(data.choices?.[0]?.message?.content);
+      const plan = parsePlan(content);
       const record = { id: Date.now(), at: Date.now(), profile, calc, plan };
       current = record;
       renderPlan(record);
@@ -7469,8 +7593,8 @@ const gameRandom = (() => {
     } catch (error) {
       if (request !== controller) return;
       setStatus(error.name === 'AbortError'
-        ? 'DeepSeek 响应超时，可以把天数改成 3 天再试。'
-        : error instanceof TypeError ? '连不上 api.deepseek.com，检查网络或代理后重试。' : error.message, true);
+        ? config.name + ' 响应超时，可以把天数改成 3 天再试。'
+        : error instanceof TypeError ? '无法连接 ' + config.name + '，请检查网络后重试。' : error.message, true);
     } finally {
       clearTimeout(timer);
       if (request === controller) {
@@ -7607,7 +7731,8 @@ const gameRandom = (() => {
         document.querySelector('.vision-header-key')?.click();
       } else if (action === 'clear') {
         if (!confirm('清空本机保存的食谱、身体数据和 API 密钥？饮食记录不受影响。')) return;
-        ['shike-plan-history-v1', 'shike-plan-profile-v1', 'shike-deepseek-key'].forEach(key => {
+        shikeAi.clearAll();
+        ['shike-plan-history-v1', 'shike-plan-profile-v1'].forEach(key => {
           try { localStorage.removeItem(key); } catch {}
         });
         location.reload();
@@ -9189,9 +9314,9 @@ const shikeXls = (() => {
       text.reportValidity();
       return;
     }
-    const key = shikeDeepSeek.getKey();
-    if (!key) {
-      status.textContent = '请先填写 DeepSeek API 密钥。';
+    const config = shikeAi.configuration();
+    if (!config.key) {
+      status.textContent = '请先填写 ' + config.name + ' 的 API 密钥。';
       form.querySelector('[data-open-key]').click();
       return;
     }
@@ -9199,35 +9324,19 @@ const shikeXls = (() => {
     active = controller;
     const timeout = setTimeout(() => controller.abort(), 45000);
     run.disabled = true;
-    status.textContent = '正在读取包装标签…';
+    status.textContent = '正在用 ' + config.name + ' 读取包装标签…';
     try {
-      const response = await fetch(shikeDeepSeek.endpoint, {
-        method:'POST',
-        credentials:'omit',
-        redirect:'error',
-        signal:controller.signal,
-        headers:{'Content-Type':'application/json',Authorization:'Bearer ' + key},
-        body:JSON.stringify({
-          model:shikeDeepSeek.model,
-          thinking:{type:'disabled'},
-          response_format:{type:'json_object'},
-          max_tokens:800,
-          messages:[{role:'system',content:prompt},{role:'user',content:label}]
-        })
+      const content = await shikeAi.complete(config, {
+        signal: controller.signal,
+        maxTokens: 800,
+        messages: [{ role: 'system', content: prompt }, { role: 'user', content: label }]
       });
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) throw new Error('认证失败，请检查 DeepSeek API 密钥。');
-        if (response.status === 402) throw new Error('DeepSeek API 余额不足。');
-        throw new Error('DeepSeek 请求失败（HTTP ' + response.status + '），请稍后重试。');
-      }
-      const data = await response.json();
       if (active !== controller) return;
-      const content = data.choices?.[0]?.message?.content;
       let labelData;
       try {
         labelData = JSON.parse(content.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi,''));
         if (!labelData || typeof labelData !== 'object' || Array.isArray(labelData)) throw new Error();
-      } catch { throw new Error('DeepSeek 返回的标签格式有误，请重试。'); }
+      } catch { throw new Error('AI 返回的标签格式有误，请重试。'); }
       unit.value = gramOrMl(labelData.basis_unit);
       energyUnit.value = typeof labelData.energy_kcal === 'number' ? 'kcal' : 'kj';
       put('basis',labelData.basis_amount);
@@ -9242,7 +9351,7 @@ const shikeXls = (() => {
     } catch (error) {
       if (active !== controller) return;
       status.textContent = error.name === 'AbortError' ? '请求超时，请重试。'
-        : error instanceof TypeError ? '无法连接 DeepSeek，请检查网络。' : error.message;
+        : error instanceof TypeError ? '无法连接 ' + config.name + '，请检查网络。' : error.message;
     } finally {
       clearTimeout(timeout);
       if (active === controller) {
@@ -9408,51 +9517,26 @@ JSON 结构严格如下：
   ];
 }
 
-function aiHttpError(code) {
-  if (code === 401 || code === 403) return 'DeepSeek 拒绝了认证，请核对官方 API 密钥。';
-  if (code === 402) return 'DeepSeek API 余额不足，请充值后重试。';
-  if (code === 429) return 'DeepSeek 请求过于频繁，请稍后重试。';
-  if (code === 400 || code === 404 || code === 422) return 'DeepSeek 拒绝了请求参数（HTTP ' + code + '），请稍后重试。';
-  if (code >= 500) return 'DeepSeek 服务暂时不可用（HTTP ' + code + '）。';
-  return 'DeepSeek 请求失败（HTTP ' + code + '）。';
-}
-
-async function fetchAiRecipe(stockList, maxMinutes, onePot, key, controller) {
+async function fetchAiRecipe(stockList, maxMinutes, onePot, config, controller) {
   const timer = setTimeout(() => controller.abort(), 65000);
   try {
-    const res = await fetch(shikeDeepSeek.endpoint, {
-      method: 'POST',
-      credentials: 'omit',
-      redirect: 'error',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-      body: JSON.stringify({
-        model: shikeDeepSeek.model,
-        thinking: { type: 'disabled' },
-        messages: buildAiMessages(stockList, maxMinutes, onePot),
-        temperature: .75,
-        response_format: { type: 'json_object' },
-        max_tokens: 1600
-      }),
-      signal: controller.signal
+    const raw = await shikeAi.complete(config, {
+      signal: controller.signal,
+      messages: buildAiMessages(stockList, maxMinutes, onePot),
+      temperature: .75,
+      maxTokens: 1600,
     });
-    if (!res.ok) throw new Error(aiHttpError(res.status));
-
-    const data = await res.json().catch(() => null);
-    const raw = data?.choices?.[0]?.message?.content;
-    if (typeof raw !== 'string' || !raw.trim()) {
-      throw new Error('DeepSeek 已连接，但没有返回菜谱。请再试一次。');
-    }
     let parsed;
     try {
       parsed = JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi,''));
     } catch {
-      throw new Error('DeepSeek 已连接，但返回的菜谱格式有误。请再试一次。');
+      throw new Error('AI 返回的菜谱格式有误，请再试一次。');
     }
     const name = typeof parsed?.title === 'string' ? parsed.title.trim().slice(0,40) : '';
     const readList = (value, limit) => Array.isArray(value) ? value.filter(x => typeof x === 'string')
       .map(x => x.trim().slice(0,180)).filter(Boolean).slice(0,limit) : [];
     const steps = readList(parsed?.steps,6);
-    if (!name || !steps.length) throw new Error('DeepSeek 返回的菜名或步骤不完整，请再试一次。');
+    if (!name || !steps.length) throw new Error('AI 返回的菜名或步骤不完整，请再试一次。');
 
     const rows = (Array.isArray(parsed.breakdown) ? parsed.breakdown : []).slice(0,20)
       .filter(row => typeof row?.label === 'string' && row.label.trim() && Number.isFinite(row.kcal) && row.kcal >= 0 && row.kcal <= 1000000)
@@ -9468,7 +9552,7 @@ async function fetchAiRecipe(stockList, maxMinutes, onePot, key, controller) {
     const extras = readList(parsed.optional_extras,10);
     const minutes = Number(parsed.minutes);
     if (!Number.isFinite(minutes) || minutes <= 0 || minutes > maxMinutes) {
-      throw new Error('DeepSeek 返回的菜谱超出所选时长，请再抽一次。');
+      throw new Error('AI 返回的菜谱超出所选时长，请再抽一次。');
     }
     return {
       name,
@@ -9613,12 +9697,12 @@ async function draw({ reroll = false, forceAi = false } = {}) {
   const matches = eligible.filter(recipe => !missing(recipe).length);
 
   // 判断是否走 AI：主动点「AI 灵感盲盒」、在 AI 模式下点「再抽一张」、或本地无匹配但已配置 Key
-  const key = shikeDeepSeek.getKey();
-  const useAi = forceAi || (reroll && lastMode === 'ai') || (!matches.length && key);
+  const config = shikeAi.configuration();
+  const useAi = forceAi || (reroll && lastMode === 'ai') || (!matches.length && config.key);
 
   if (useAi) {
-    if (!key) {
-      announce('请先设置 DeepSeek API 密钥，保存后再点「AI 灵感盲盒」。');
+    if (!config.key) {
+      announce('请先设置 ' + config.name + ' 的 API 密钥，保存后再点「AI 灵感盲盒」。');
       get('key').click();
       return;
     }
@@ -9626,9 +9710,9 @@ async function draw({ reroll = false, forceAi = false } = {}) {
     activeController = controller;
     lastMode = 'ai';
     setBusy(true, 'AI 搭配中…');
-    status.textContent = '正在请 DeepSeek 根据你的冰箱食材设计菜谱…';
+    status.textContent = '正在请 ' + config.name + ' 根据你的冰箱食材设计菜谱…';
     try {
-      const aiRecipe = await fetchAiRecipe(stockList, maxMinutes, onePot, key, controller);
+      const aiRecipe = await fetchAiRecipe(stockList, maxMinutes, onePot, config, controller);
       if (activeController !== controller || !dialog.open) return;
       activeController = null;
       setBusy(false);
@@ -9638,8 +9722,8 @@ async function draw({ reroll = false, forceAi = false } = {}) {
       if (activeController !== controller || !dialog.open) return;
       activeController = null;
       setBusy(false);
-      const reason = err?.name === 'AbortError' ? 'DeepSeek 响应超时，请重试'
-        : err instanceof TypeError ? '浏览器未能连接 api.deepseek.com。请用浏览器打开此 HTML，再检查网络'
+      const reason = err?.name === 'AbortError' ? config.name + ' 响应超时，请重试'
+        : err instanceof TypeError ? '无法连接 ' + config.name + '，请检查网络'
         : (err?.message || 'AI 请求失败');
 
       // 如果本地有匹配菜谱，自动降级到本地兜底
