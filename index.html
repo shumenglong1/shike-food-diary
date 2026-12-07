@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com https://dashscope.aliyuncs.com https://api.moonshot.cn; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src https://api.deepseek.com https://dashscope.aliyuncs.com https://api.moonshot.cn https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="输入食物名称，查询每 100 克的参考热量，并按实际重量换算。">
   <!-- 单文件版：样式合并成 head 里的一个 style 块，脚本按编号顺序排在页面底部（后面的依赖前面的） -->
@@ -3392,6 +3392,8 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           <option value="deepseek">DeepSeek</option>
           <option value="qwen">通义千问（阿里云百炼）</option>
           <option value="kimi">Kimi（月之暗面）</option>
+          <option value="openai">GPT（OpenAI）</option>
+          <option value="gemini">Gemini（Google AI Studio）</option>
         </select>
         <p id="ai-provider-profile" class="field-note"></p>
         <label class="vision-key-label" for="vision-key">API 密钥</label>
@@ -5414,6 +5416,19 @@ const shikeAi = (() => {
       consoleUrl: 'https://platform.kimi.com/',
       options: { thinking: { type: 'disabled' } },
     },
+    openai: {
+      name: 'GPT', model: 'gpt-4.1-mini', storage: 'shike-openai-key',
+      endpoint: 'https://api.openai.com/v1/chat/completions',
+      consoleUrl: 'https://platform.openai.com/api-keys',
+      regionLimited: true,
+      options: { store: false },
+    },
+    gemini: {
+      name: 'Gemini', model: 'gemini-4-neon', storage: 'shike-gemini-key',
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent',
+      consoleUrl: 'https://aistudio.google.com/apikey',
+      regionLimited: true,
+    },
   };
 
   function read(key) {
@@ -5452,29 +5467,74 @@ const shikeAi = (() => {
     return saved;
   }
 
-  function errorText(config, code) {
-    if (code === 401 || code === 403) return '认证失败，请检查 ' + config.name + ' 的 API 密钥和模型权限。';
+  function errorText(config, code, error) {
+    if (config.regionLimited && (
+      error?.code === 'unsupported_country_region_territory' ||
+      (error?.status === 'FAILED_PRECONDITION' && /location.*not supported/i.test(error.message))
+    )) return config.name + ' API 在当前地区不可用，请选择其他服务。';
+    const invalidGoogleKey = config.id === 'gemini' && Array.isArray(error?.details) &&
+      error.details.some(detail => detail?.reason === 'API_KEY_INVALID');
+    if (invalidGoogleKey || code === 401 || code === 403) return '认证失败，请检查 ' + config.name + ' 的 API 密钥和模型权限。';
     if (code === 402) return config.name + ' API 余额不足，请检查账户。';
     if (code === 429) return config.name + ' 请求过于频繁或额度已用完，请稍后重试。';
     if (code === 404) return config.name + ' 找不到所选模型或接口，请确认账号的模型权限。';
     return config.name + ' 请求失败（HTTP ' + code + '）。';
   }
 
-  async function complete(config, { messages, maxTokens, signal, temperature, json = true }) {
-    const body = { model: config.model, messages, max_tokens: maxTokens, ...config.options };
+  function geminiPart(part) {
+    if (part.type === 'text') return { text: part.text };
+    const image = /^data:(image\/[\w.+-]+);base64,(.+)$/.exec(part.image_url?.url || '');
+    if (!image) throw new Error('照片格式无法发送给 Gemini，请重新选择照片。');
+    return { inlineData: { mimeType: image[1], data: image[2] } };
+  }
+
+  function geminiPayload(messages, maxTokens, json) {
+    const instructions = messages.filter(message => message.role === 'system').map(message => ({ text: message.content }));
+    const contents = messages.filter(message => message.role !== 'system').map(message => ({
+      role: message.role === 'assistant' ? 'model' : 'user',
+      parts: typeof message.content === 'string' ? [{ text: message.content }] : message.content.map(geminiPart),
+    }));
+    const generationConfig = {
+      maxOutputTokens: maxTokens + 512,
+      thinkingConfig: { thinkingLevel: 'LOW' },
+    };
+    if (json) generationConfig.responseMimeType = 'application/json';
+    return {
+      contents,
+      generationConfig,
+      ...(instructions.length ? { systemInstruction: { parts: instructions } } : {}),
+    };
+  }
+
+  function chatPayload(config, messages, maxTokens, json, temperature) {
+    const tokenParam = config.id === 'openai' ? 'max_completion_tokens' : 'max_tokens';
+    const body = { model: config.model, messages, [tokenParam]: maxTokens, ...config.options };
     if (json && config.id !== 'kimi') body.response_format = { type: 'json_object' };
     if (temperature != null && config.id !== 'kimi') body.temperature = temperature;
+    return body;
+  }
+
+  async function complete(config, { messages, maxTokens, signal, temperature, json = true }) {
+    const isGemini = config.id === 'gemini';
+    const headers = { 'Content-Type': 'application/json' };
+    if (isGemini) headers['x-goog-api-key'] = config.key;
+    else headers.Authorization = 'Bearer ' + config.key;
+    const body = isGemini ? geminiPayload(messages, maxTokens, json)
+      : chatPayload(config, messages, maxTokens, json, temperature);
     const response = await fetch(config.endpoint, {
       method: 'POST',
       credentials: 'omit',
       redirect: 'error',
       signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + config.key },
+      headers,
       body: JSON.stringify(body),
     });
-    if (!response.ok) throw new Error(errorText(config, response.status));
     const data = await response.json().catch(() => null);
-    const content = data?.choices?.[0]?.message?.content;
+    if (!response.ok) throw new Error(errorText(config, response.status, data?.error));
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const content = isGemini && Array.isArray(parts)
+      ? parts.filter(part => !part.thought).map(part => part.text || '').join('')
+      : data?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) throw new Error(config.name + ' 未返回可读内容，请重试。');
     return content;
   }
@@ -5520,7 +5580,8 @@ const shikeAi = (() => {
     const config = shikeAi.configuration(provider.value);
     const active = shikeAi.configuration().id === config.id;
     const host = new URL(config.endpoint).hostname;
-    profile.textContent = (active ? '当前使用 · ' : '') + config.model + ' · ' + host;
+    profile.textContent = (active ? '当前使用 · ' : '') + config.model + ' · ' + host +
+      (config.regionLimited ? '。可用性取决于服务商支持的地区。' : '');
     access.href = config.consoleUrl;
     clear.hidden = !config.key;
     key.value = '';
