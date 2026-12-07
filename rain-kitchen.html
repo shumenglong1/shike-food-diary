@@ -512,12 +512,16 @@ const gameRandom = { ...makeRandom(), create: makeRandom };
   const shiftKey = 'yuye-kitchen-shift-v1';
   let scores = Array(recipes.length).fill(0);
   let shiftBest = 0;
-  try {
-    const saved = JSON.parse(localStorage.getItem(scoreKey));
-    if (Array.isArray(saved)) scores = scores.map((score, index) => Number.isInteger(saved[index]) ? clamp(saved[index], 0, 100) : score);
-    const savedShift = Number(localStorage.getItem(shiftKey));
-    if (Number.isInteger(savedShift)) shiftBest = clamp(savedShift, 0, 300);
-  } catch {}
+  function restoreScores() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(scoreKey));
+      if (Array.isArray(saved)) scores = scores.map((score, index) =>
+        Number.isInteger(saved[index]) ? Math.max(score, clamp(saved[index], 0, 100)) : score);
+      const savedShift = Number(localStorage.getItem(shiftKey));
+      if (Number.isInteger(savedShift)) shiftBest = Math.max(shiftBest, clamp(savedShift, 0, 300));
+    } catch {}
+  }
+  restoreScores();
   let recipeIndex = 0;
   let phase = 'welcome';
   let state = null;
@@ -1362,14 +1366,19 @@ const gameRandom = { ...makeRandom(), create: makeRandom };
   const stageNames = { prep: '备料中', cook: '烹调中', plating: '摆盘中' };
   const counterBestKey = 'yuye-kitchen-front-best-v1';
   const counterBest = Array(counterMenus.length).fill(0);
-  try {
-    const saved = JSON.parse(localStorage.getItem(counterBestKey));
-    if (Array.isArray(saved)) {
-      for (const [index, value] of saved.entries()) {
-        if (index < counterBest.length && Number.isInteger(value)) counterBest[index] = clamp(value, 0, 500);
+  function restoreCounterScores() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(counterBestKey));
+      if (Array.isArray(saved)) {
+        for (const [index, value] of saved.entries()) {
+          if (index < counterBest.length && Number.isInteger(value)) {
+            counterBest[index] = Math.max(counterBest[index], clamp(value, 0, 500));
+          }
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
+  restoreCounterScores();
 
   function runningCounter() {
     return Boolean(counter && !counter.closed);
@@ -1643,6 +1652,15 @@ const gameRandom = { ...makeRandom(), create: makeRandom };
     window.addEventListener('message', event => {
       if (event.source !== window.parent || event.data?.channel !== 'shike-rain-kitchen') return;
       if (event.data.action === 'pause') pause();
+      if (event.data.action === 'refresh-records') {
+        restoreScores();
+        restoreCounterScores();
+        for (const [index, { mark }] of cards.entries()) {
+          mark.textContent = recipes[index].subtitle + (scores[index] ? ' · 最高 ' + scores[index] : '');
+        }
+        if (mode === 'daily') describeDaily();
+        renderMode();
+      }
       if (event.data.action === 'reset') {
         reset();
         window.scrollTo(0, 0);

@@ -2849,11 +2849,16 @@ html body .recent-list li {
 .recent-actions button { min-height: 42px; padding: 5px 9px; font-size: .85rem; white-space: nowrap; }
 .header-actions { display: flex; align-items: center; gap: 6px; }
 html body .header-actions button { white-space: nowrap; min-height: 43px; padding-inline: 10px; }
-.backup-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-block: 14px 9px; }
-#backup-status { overflow-wrap: anywhere; }
-#backup-status:empty { display: none; }
+.backup-panel { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.backup-panel h3 { margin: 0 0 6px; font-size: 1rem; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#backup-dialog :is(button, .download-link) { min-height: 44px; }
+#backup-download:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+#backup-file-note, #backup-status, #backup-export-status { overflow-wrap: anywhere; }
+#backup-dialog :is(#backup-file-note, #backup-status, #backup-export-status):empty { display: none; }
+.backup-legacy { margin-top: 10px; }
+.backup-legacy summary { color: var(--muted); cursor: pointer; }
 #backup-dialog, #recent-portion-dialog { max-height: calc(100dvh - 28px); overflow: auto; }
-#backup-dialog :is(#backup-import, #backup-export, #backup-apply, #backup-close) { min-height: 44px; }
 @media (max-width: 760px) {
   .topbar-inner { grid-template-columns: minmax(0,1fr) auto; }
   .topbar .brand { grid-column: 1; grid-row: 1; }
@@ -3370,17 +3375,33 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
 <dialog class="vision-key-dialog" id="backup-dialog" aria-labelledby="backup-title">
   <h2 id="backup-title">数据备份</h2>
   <p class="field-note">备份饮食记录、自定义食物和四款小游戏的纪录。文件只在本机处理。</p>
-  <div class="backup-actions">
-    <button class="primary" id="backup-import" type="button" aria-describedby="backup-hint">导入备份</button>
-    <button class="secondary" id="backup-export" type="button">导出 XLS</button>
-  </div>
-  <input id="backup-file" type="file" accept=".xls,.json,application/vnd.ms-excel,application/json" hidden>
-  <p id="backup-hint" class="field-note">导出 Excel 97–2003（.xls）备份。导入支持食刻导出的 .xls 和旧版 .json 备份。</p>
-  <p class="field-note">导入会合并记录。同名自定义食物保留本机版本，游戏保留较高纪录。API 密钥独立保存。</p>
-  <p id="backup-status" role="status" aria-live="polite"></p>
+  <section class="backup-panel" aria-labelledby="backup-export-title">
+    <h3 id="backup-export-title">导出备份</h3>
+    <div class="backup-actions">
+      <button class="secondary" id="backup-export" type="button">生成 .xls 备份</button>
+      <a class="primary download-link" id="backup-download" hidden>下载 .xls</a>
+    </div>
+    <p id="backup-export-status" class="field-note" role="status"></p>
+  </section>
+  <section class="backup-panel" aria-labelledby="backup-import-title">
+    <h3 id="backup-import-title">导入备份</h3>
+    <p id="backup-hint" class="field-note">选择食刻导出的 .xls 备份。确认后，记录会直接合并到当前页面。</p>
+    <div class="backup-actions">
+      <button class="secondary" id="backup-import" type="button" aria-describedby="backup-hint">选择 .xls 文件</button>
+      <button class="primary" id="backup-apply" type="button" hidden disabled>确认导入</button>
+    </div>
+    <input id="backup-file" type="file" accept=".xls,application/vnd.ms-excel" hidden>
+    <p id="backup-file-note" class="field-note"></p>
+    <p id="backup-status" class="field-note" role="status"></p>
+    <details class="backup-legacy" id="backup-legacy">
+      <summary>导入旧版 JSON 备份</summary>
+      <div class="backup-actions"><button class="secondary" id="backup-import-json" type="button">选择旧版 .json 文件</button></div>
+      <input id="backup-json-file" type="file" accept=".json,application/json" hidden>
+    </details>
+  </section>
+  <p class="field-note">同名自定义食物保留本机版本，游戏保留较高纪录。API 密钥独立保存。</p>
   <div class="vision-key-footer">
     <button class="secondary" id="backup-close" type="button">关闭</button>
-    <button class="primary" id="backup-apply" type="button" hidden disabled>确认导入</button>
   </div>
 </dialog>
 <dialog class="vision-key-dialog" id="vision-key-dialog" aria-labelledby="vision-key-title">
@@ -6384,6 +6405,14 @@ const gameRandom = (() => {
   }
 
   get('pause').addEventListener('click', () => togglePause());
+  document.addEventListener('shike-game-records-restored', event => {
+    const restored = event.detail[storageKey];
+    if (!restored) return;
+    profile.bank = Math.max(profile.bank, restored.bank);
+    profile.best = Math.max(profile.best, restored.best);
+    profile.upgraded ||= restored.upgraded;
+    updateProfile();
+  });
   game.addEventListener('arcade-hide', () => {
     if (running()) togglePause(true);
   });
@@ -6696,6 +6725,12 @@ const gameRandom = (() => {
     render();
   }
   panel.addEventListener('arcade-reset', reset);
+  document.addEventListener('shike-game-records-restored', event => {
+    const restored = event.detail[recordKey];
+    if (restored == null) return;
+    best = Math.max(best, restored);
+    get('best').textContent = best;
+  });
   reset();
 })();
 
@@ -6721,7 +6756,7 @@ const gameRandom = (() => {
 
   function loadRainKitchen() {
     if (rainLoaded) return;
-    rainFrame.src = 'rain-kitchen.html';
+    rainFrame.src = 'rain-kitchen.html?v=backup-refresh';
     rainLoaded = true;
   }
 
@@ -6731,6 +6766,9 @@ const gameRandom = (() => {
 
   rainKitchen.addEventListener('arcade-hide', () => rainAction('pause'));
   rainKitchen.addEventListener('arcade-reset', () => rainAction('reset'));
+  document.addEventListener('shike-game-records-restored', () => {
+    if (rainLoaded) rainAction('refresh-records');
+  });
 
   function select(name) {
     const choice = choices.find(button => button.dataset.arcadeGame === name);
@@ -7153,6 +7191,12 @@ const gameRandom = (() => {
   });
   get('level').addEventListener('change', reset);
   panel.addEventListener('arcade-reset', reset);
+  document.addEventListener('shike-game-records-restored', event => {
+    const restored = event.detail[storageKey];
+    if (!restored) return;
+    complete = [...new Set([...complete, ...restored])];
+    refreshLevels();
+  });
   refreshLevels();
   reset();
 })();
@@ -7698,6 +7742,7 @@ const gameRandom = (() => {
     }
   });
 
+  document.addEventListener('shike-diary-updated', refresh);
   restoreProfile();
   refresh();
   renderHistory();
@@ -8954,10 +8999,14 @@ const shikeXls = (() => {
     }
   }
 
-  function download(xls, book, filename) {
+  function toBlob(xls, book) {
     const data = xls.write(book, { bookType: 'biff8', type: 'array', bookSST: true });
     if (data.byteLength > maxBytes) throw new Error('文件超过 20 MB。');
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }));
+    return new Blob([data], { type: 'application/vnd.ms-excel' });
+  }
+
+  function download(xls, book, filename) {
+    const url = URL.createObjectURL(toBlob(xls, book));
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
@@ -8967,7 +9016,7 @@ const shikeXls = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 3000);
   }
 
-  return { load, addTables, readTables, open, download, maxBytes };
+  return { load, addTables, readTables, open, toBlob, download, maxBytes };
 })();
 </script>
 <script id="shike-backup">
@@ -8975,17 +9024,21 @@ const shikeXls = (() => {
   const $ = id => document.getElementById(id);
   const dialog = $('backup-dialog');
   const fileInput = $('backup-file');
+  const legacyInput = $('backup-json-file');
   const apply = $('backup-apply');
   const status = $('backup-status');
+  const filenameNote = $('backup-file-note');
   const launcher = $('backup-open');
-  const receiptKey = 'shike-backup-receipt';
   const backupExport = $('backup-export');
+  const backupDownload = $('backup-download');
+  const exportStatus = $('backup-export-status');
   const metadataColumns = ['项目', '数值'];
   const diaryColumns = ['日期', '食物名称', '份量（克）', '每 100 克千卡', '记录时间（UTC）'];
   const customColumns = ['食物名称', '每 100 克千卡'];
   const gameColumns = ['纪录编号', '分段序号', '保存值'];
   let pending;
   let readVersion = 0;
+  let exportVersion = 0;
 
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const count = (value, max = Number.MAX_SAFE_INTEGER) =>
@@ -9056,11 +9109,25 @@ const shikeXls = (() => {
     return book;
   }
 
+  function clearDownload() {
+    exportVersion++;
+    const priorUrl = backupDownload.getAttribute('href');
+    backupDownload.hidden = true;
+    backupDownload.removeAttribute('href');
+    backupDownload.removeAttribute('download');
+    exportStatus.textContent = '';
+    backupExport.disabled = false;
+    if (priorUrl) setTimeout(() => URL.revokeObjectURL(priorUrl), 5000);
+  }
+
   async function exportBackup() {
+    clearDownload();
+    const version = exportVersion;
     backupExport.disabled = true;
-    status.textContent = '正在准备 XLS 备份…';
+    exportStatus.textContent = '正在生成 .xls 备份…';
     try {
       const xls = await shikeXls.load();
+      if (version !== exportVersion) return;
       const gameData = {};
       for (const [key, valid] of games) {
         const value = readJSON(localStorage.getItem(key));
@@ -9068,19 +9135,25 @@ const shikeXls = (() => {
       }
       const book = exportBook(xls, diaryData(state), gameData);
       const filename = '食刻备份-' + today() + '.xls';
-      shikeXls.download(xls, book, filename);
-      status.textContent = '已准备下载 ' + filename + '。';
+      backupDownload.href = URL.createObjectURL(shikeXls.toBlob(xls, book));
+      backupDownload.download = filename;
+      backupDownload.hidden = false;
+      exportStatus.textContent = filename + ' 已生成，点「下载 .xls」保存。';
     } catch (error) {
-      status.textContent = '无法导出备份。' + (error.name === 'SecurityError' ? '浏览器禁止读取本机数据。' : error.message);
+      if (version !== exportVersion) return;
+      exportStatus.textContent = '无法导出备份。' + (error.name === 'SecurityError' ? '浏览器禁止读取本机数据。' : error.message);
     } finally {
-      backupExport.disabled = false;
+      if (version === exportVersion) backupExport.disabled = false;
     }
   }
 
-  async function readBackupFile(file) {
+  async function readBackupFile(file, legacy) {
     if (file.size > shikeXls.maxBytes) throw new Error('请选择不超过 20 MB 的备份文件。');
-    if (/\.json$/i.test(file.name)) return readJSON(await file.text());
-    if (!/\.xls$/i.test(file.name)) throw new Error('请选择食刻的 .xls 备份，或旧版 .json 备份。');
+    if (legacy) {
+      if (!/\.json$/i.test(file.name)) throw new Error('请选择食刻旧版的 .json 备份。');
+      return readJSON(await file.text());
+    }
+    if (!/\.xls$/i.test(file.name)) throw new Error('请选择食刻导出的 .xls 备份。');
     const xls = await shikeXls.load();
     const book = shikeXls.open(xls, new Uint8Array(await file.arrayBuffer()));
     const metadata = new Map(shikeXls.readTables(xls, book, '备份说明', metadataColumns));
@@ -9172,6 +9245,13 @@ const shikeXls = (() => {
       }
       throw new Error(rollbackFailed ? '部分数据未能恢复，请保留原备份文件后重新导入。' : '浏览器无法保存，本次导入没有完成。');
     }
+    state = merged;
+    persistenceAvailable = true;
+    document.dispatchEvent(new Event('shike-diary-updated'));
+    renderDiary();
+    renderList();
+    const records = Object.fromEntries(sources.slice(1).map(([key, , value]) => [key, JSON.parse(value)]));
+    document.dispatchEvent(new CustomEvent('shike-game-records-restored', { detail: records }));
     return '备份已合并。新增 ' + (merged.entries.length - current.entries.length) + ' 条饮食记录、' +
       (merged.custom.length - current.custom.length) + ' 项自定义食物，游戏纪录已同步。';
   }
@@ -9180,36 +9260,40 @@ const shikeXls = (() => {
     readVersion++;
     pending = null;
     fileInput.value = '';
+    legacyInput.value = '';
     apply.disabled = true;
     apply.hidden = true;
+    filenameNote.textContent = '';
     status.textContent = '';
   }
 
   launcher.addEventListener('click', () => {
-    clearSelection();
     dialog.showModal();
   });
   $('backup-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     clearSelection();
+    clearDownload();
+    $('backup-legacy').open = false;
     launcher.focus({ preventScroll: true });
   });
-  $('backup-import').addEventListener('click', () => {
-    fileInput.value = '';
-    fileInput.click();
-  });
-  $('backup-export').addEventListener('click', exportBackup);
+  backupExport.addEventListener('click', exportBackup);
+  for (const [button, input] of [[$('backup-import'), fileInput], [$('backup-import-json'), legacyInput]]) {
+    button.addEventListener('click', () => {
+      clearSelection();
+      input.click();
+    });
+    input.addEventListener('change', () => previewFile(input.files[0], input === legacyInput));
+  }
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files[0];
-    const version = ++readVersion;
-    pending = null;
-    apply.disabled = true;
-    apply.hidden = true;
-    if (!file) { status.textContent = ''; return; }
+  async function previewFile(file, legacy) {
+    clearSelection();
+    if (!file) return;
+    const version = readVersion;
+    filenameNote.textContent = file.name;
     status.textContent = '正在读取备份…';
     try {
-      const value = await readBackupFile(file);
+      const value = await readBackupFile(file, legacy);
       if (version !== readVersion) return;
       pending = parseBackup(value);
       status.textContent = '备份包含 ' + pending.diary.entries.length + ' 条饮食记录、' +
@@ -9219,31 +9303,22 @@ const shikeXls = (() => {
     } catch (error) {
       if (version === readVersion) status.textContent = error.message;
     }
-  });
+  }
 
   apply.addEventListener('click', () => {
     if (!pending) return;
     apply.disabled = true;
     try {
       const message = importBackup(pending);
-      try { sessionStorage.setItem(receiptKey, message); } catch {}
-      location.reload();
+      clearSelection();
+      clearDownload();
+      status.textContent = message;
+      $('backup-import').focus({ preventScroll: true });
     } catch (error) {
       status.textContent = error.message;
       apply.disabled = false;
     }
   });
-
-  try {
-    const message = sessionStorage.getItem(receiptKey);
-    if (message) {
-      sessionStorage.removeItem(receiptKey);
-      clearSelection();
-      status.textContent = message;
-      dialog.showModal();
-      $('backup-close').focus();
-    }
-  } catch {}
 })();
 </script>
 <script id="shike-photo-dock">
