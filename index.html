@@ -758,7 +758,6 @@ body {
 #food-pages[hidden] {
   display: none !important;
 }
-[data-shike-view="photo"],
 [data-shike-view="nutrition"],
 [data-shike-view="games"],
 [data-shike-view="diary"],
@@ -910,7 +909,7 @@ body {
   .topbar .vision-header-key { grid-column: 2; grid-row: 1; }
   .topbar .view-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; gap: 2px; padding: 3px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .topbar .view-nav .top-label { min-height: 34px; padding: 4px 2px; font-size: clamp(11px, 3.1vw, 13px); }
-  [data-shike-view="photo"], [data-shike-view="nutrition"], [data-shike-view="games"], [data-shike-view="diary"], [data-shike-view="plan"] { margin-top: 14px; }
+  [data-shike-view="nutrition"], [data-shike-view="games"], [data-shike-view="diary"], [data-shike-view="plan"] { margin-top: 14px; }
   .arcade-toolbar { top: 96px; }
   body:has(.vision-header-key) .arcade-toolbar { top: 106px; }
   #arcade, #stall, #bento, #restaurant, #converter { scroll-margin-top: 109px; }
@@ -999,7 +998,7 @@ body {
 :where(.plan-card, .plan-stat, .plan-day, .dish-card, .converter):hover::after { opacity: .08; }
 
 /* ---------- 02 下拉菜单 ---------- */
-.topbar .view-nav { grid-template-columns: repeat(7, auto); }
+.topbar .view-nav { grid-template-columns: repeat(6, auto); }
 .fx-drop { position: relative; display: grid; place-items: center; }
 .fx-drop-btn {
   display: inline-flex;
@@ -1194,7 +1193,7 @@ html.fx-smooth { scroll-behavior: smooth; }
 
 /* ---------- 无障碍与触屏降级 ---------- */
 @media (max-width: 760px) {
-  .topbar .view-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 3px; }
+  .topbar .view-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 3px; }
   .fx-drop-btn { font-size: clamp(10px, 2.6vw, 12.5px); padding: 4px 1px; min-height: 34px; }
   .fx-drop-btn i { display: none; }
   .fx-drop-menu { right: -6px; max-width: calc(100vw - 24px); }
@@ -3005,7 +3004,7 @@ html body :is(.record-fields label, .photo-card-fields label, .photo-review-head
 
 @media (max-width: 760px) {
   body > .photo-review-footer { display: none; }
-  body:has(#photo-section:not([hidden]) #photo-review:not([hidden])) > .photo-review-footer {
+  body:has([data-shike-view="nutrition"]:not([hidden]) #photo-review:not([hidden])) > .photo-review-footer {
     position: fixed;
     z-index: 54;
     inset-inline: 0;
@@ -3024,7 +3023,7 @@ html body :is(.record-fields label, .photo-card-fields label, .photo-review-head
   html body > .photo-review-footer #vision-total { grid-column: auto; grid-row: auto; line-height: 1.3; }
   body > .photo-review-footer #photo-review-submit { min-height: 44px; padding-inline: 12px; }
   #photo-review { padding-bottom: var(--photo-bar-height); }
-  html:has(#photo-section:not([hidden]) #photo-review:not([hidden])) {
+  html:has([data-shike-view="nutrition"]:not([hidden]) #photo-review:not([hidden])) {
     scroll-padding-bottom: calc(var(--photo-bar-height) + var(--mobile-nav-height) + 10px);
   }
 }
@@ -3153,23 +3152,28 @@ html body #fridge-dialog {
   .fridge-options { gap:2px 8px; font-size:.88rem; }
 }
 @media (max-width: 760px) { .hero-photo { background-image: url("assets/hero-mobile-d4bc8d09290e.webp"); } }
+#photo-section { margin-top: 0; }
+#photo-section .dish-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  max-width: 720px;
+  margin: 12px 0 0;
+}
+#photo-section .dish-bar input { width: 100%; min-height: 44px; font-size: 16px; }
+html body #photo-section .dish-bar { background: transparent !important; }
+html body #photo-section .dish-bar input { background: var(--form-field) !important; }
+#dish-result, #dish-feedback { scroll-margin-block-start: 12px; }
 @media (max-width: 760px) {
   #photo-section { padding: 14px; }
+  #dish-section { margin-top: 14px; }
   #photo-section .vision-heading { gap: 6px 12px; }
   #photo-section .vision-heading h2 { font-size: 1.125rem; }
   #photo-section .vision-actions { margin-top: 8px; gap: 6px; }
   #photo-section .vision-actions > * { min-height: 44px; padding-inline: 10px; }
-  #photo-section .dish-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-    margin: 12px 0 0;
-  }
-  #photo-section .dish-bar input { width: 100%; min-height: 44px; padding-inline: 10px; font-size: 16px; }
+  #photo-section .dish-bar { gap: 6px; }
+  #photo-section .dish-bar input { padding-inline: 10px; }
   #photo-section .dish-bar button { padding-inline: 12px; }
-  html body #photo-section .dish-bar { background: transparent !important; }
-  html body #photo-section .dish-bar input { background: var(--form-field) !important; }
-  #dish-result, #dish-feedback { scroll-margin-block-start: 12px; }
 }
 </style>
 </head>
@@ -3181,8 +3185,7 @@ html body #fridge-dialog {
       <a class="brand" href="#hero-title" aria-label="食刻首页"><span class="brand-icon" aria-hidden="true"><i></i><b></b></span>食刻</a>
       <nav aria-label="页面导航" class="view-nav">
         <a class="top-label" data-route="lookup" href="#hero-title">今天</a>
-        <a class="top-label" data-route="photo" href="#photo-section">拍照识别</a>
-        <a class="top-label" data-route="nutrition" href="#dish-section">营养分析</a>
+        <a class="top-label" data-route="nutrition" href="#photo-section">查一查</a>
         <a class="top-label" data-route="games" href="#arcade">小游戏</a>
         <a class="top-label" data-route="diary" href="#diary">饮食记录</a>
         <a class="top-label" data-route="plan" href="#plan">定制食谱</a>
@@ -3190,7 +3193,6 @@ html body #fridge-dialog {
           <button type="button" class="fx-drop-btn" id="fx-drop-btn" aria-haspopup="true"
             aria-expanded="false" aria-controls="fx-drop-menu">更多<i aria-hidden="true"></i></button>
           <div class="fx-drop-menu" id="fx-drop-menu" role="menu" aria-labelledby="fx-drop-btn" hidden>
-            <!-- 手机的拍照和营养分析由底栏的「查一查」承载。 -->
             <a class="fx-drop-route" role="menuitem" data-route="games" href="#arcade">小游戏<small>四款</small></a>
             <div class="fx-drop-route fx-sep-route" role="separator"></div>
             <button type="button" role="menuitem" data-fx="plan">定制食谱<small>算热量</small></button>
@@ -3330,39 +3332,6 @@ html body #fridge-dialog {
     </section>
       <p id="notice" class="notice" role="status"></p>
     </div>
-    <section class="photo-section" id="photo-section" data-shike-view="photo" hidden aria-labelledby="photo-title">
-      <div class="section-heading vision-heading">
-        <h2 id="photo-title" data-view-heading tabindex="-1">拍照识别与热量估算</h2>
-        <div class="vision-key-actions">
-          <span id="vision-key-status" role="status">未设置密钥</span>
-          <button type="button" class="secondary" data-open-key aria-haspopup="dialog">设置 API 密钥</button>
-        </div>
-      </div>
-      <form id="vision-form" autocomplete="off">
-        <p id="vision-network-note" class="field-note">点「开始识别」后，压缩照片会发送给 DeepSeek。</p>
-        <div class="photo-actions vision-actions">
-          <label class="photo-action secondary">拍照<input type="file" accept="image/*" capture="environment" class="visually-hidden photo-input" aria-label="拍照"></label>
-          <label class="photo-action secondary">选择照片<input type="file" accept="image/*" class="visually-hidden photo-input" aria-label="选择照片"></label>
-          <button type="submit" id="vision-run" class="primary" disabled>开始识别</button>
-        </div>
-      </form>
-      <div class="photo-feedback" id="photo-feedback" hidden>
-        <img id="photo-preview" alt="用于识别的食物照片" width="110" height="110" hidden>
-        <p id="photo-status" role="status"></p>
-        <a id="photo-view-record" href="#diary" hidden>查看饮食记录</a>
-        <form id="photo-review" aria-labelledby="photo-review-title" hidden>
-          <div class="photo-review-heading">
-            <h3 id="photo-review-title">确认识别结果</h3>
-            <label>记录日期<input type="date" id="photo-review-day" min="0001-01-01" required></label>
-          </div>
-          <div id="photo-results" class="vision-results"></div>
-          <div class="photo-review-footer">
-            <p id="vision-total" aria-live="polite"></p>
-            <button class="primary" id="photo-review-submit" type="submit" form="photo-review">确认记入</button>
-          </div>
-        </form>
-      </div>
-    </section>
     <dialog class="vision-key-dialog" id="diary-edit-dialog" aria-labelledby="diary-edit-title">
   <form id="diary-edit-form" autocomplete="off">
     <h2 id="diary-edit-title">补记食物</h2>
@@ -3422,10 +3391,74 @@ html body #fridge-dialog {
         </div>
       </form>
     </dialog>
-    <section aria-label="菜品营养分析" class="dish-section" id="dish-section" data-shike-view="nutrition" hidden>
+    <div data-shike-view="nutrition" hidden>
+    <section class="photo-section" id="photo-section" aria-labelledby="photo-title">
+      <div class="section-heading vision-heading">
+        <h2 id="photo-title" data-view-heading tabindex="-1">拍照识别与热量估算</h2>
+        <div class="vision-key-actions">
+          <span id="vision-key-status" role="status">未设置密钥</span>
+          <button type="button" class="secondary" data-open-key aria-haspopup="dialog">设置 API 密钥</button>
+        </div>
+      </div>
+      <form id="vision-form" autocomplete="off">
+        <p id="vision-network-note" class="field-note">点「开始识别」后，压缩照片会发送给 DeepSeek。</p>
+        <div class="photo-actions vision-actions">
+          <label class="photo-action secondary">拍照<input type="file" accept="image/*" capture="environment" class="visually-hidden photo-input" aria-label="拍照"></label>
+          <label class="photo-action secondary">选择照片<input type="file" accept="image/*" class="visually-hidden photo-input" aria-label="选择照片"></label>
+          <button type="submit" id="vision-run" class="primary" disabled>开始识别</button>
+        </div>
+      </form>
+      <form class="dish-bar" id="dish-form" role="search">
+        <input aria-label="菜品名称" autocomplete="off" id="dish-query" placeholder="试试：辣椒炒肉、番茄炒蛋、红烧肉…" type="search">
+        <button type="submit">分析</button>
+      </form>
+      <div class="photo-feedback" id="photo-feedback" hidden>
+        <img id="photo-preview" alt="用于识别的食物照片" width="110" height="110" hidden>
+        <p id="photo-status" role="status"></p>
+        <a id="photo-view-record" href="#diary" hidden>查看饮食记录</a>
+        <form id="photo-review" aria-labelledby="photo-review-title" hidden>
+          <div class="photo-review-heading">
+            <h3 id="photo-review-title">确认识别结果</h3>
+            <label>记录日期<input type="date" id="photo-review-day" min="0001-01-01" required></label>
+          </div>
+          <div id="photo-results" class="vision-results"></div>
+          <div class="photo-review-footer">
+            <p id="vision-total" aria-live="polite"></p>
+            <button class="primary" id="photo-review-submit" type="submit" form="photo-review">确认记入</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section aria-label="菜品营养分析" class="dish-section" id="dish-section">
       <div class="dish-head">
         <h2 data-view-heading tabindex="-1">营养分析</h2>
         <span>按份量看热量分和已收录的营养数据</span>
+      </div>
+      <p id="dish-feedback" class="field-note" role="status"></p>
+      <div class="dish-card" id="dish-result" hidden>
+        <div class="dish-top">
+          <div class="dish-name">
+            <span class="di" id="d-icon"></span>
+            <div><h3 id="d-name"></h3><p id="d-sub"></p></div>
+          </div>
+          <div class="verdict" id="d-verdict">
+            <div class="score" id="d-score"></div>
+            <div><div class="vt" id="d-vt"></div><div class="vs" id="d-vs"></div></div>
+          </div>
+        </div>
+        <div class="grams">
+          <label for="d-grams">这份吃了</label>
+          <input id="d-grams" inputmode="decimal" max="5000" min="1" step="any" type="number" value="200">
+          <span>克</span>
+          <button data-g="100" type="button">100g</button>
+          <button data-g="200" type="button">200g</button>
+          <button data-g="300" type="button">300g</button>
+          <button data-g="500" type="button">500g</button>
+        </div>
+        <div class="nutri-grid" id="d-nutri"></div>
+        <div class="bars" id="d-bars"></div>
+        <p id="d-advice" class="advice"></p>
+        <p class="dish-foot">营养素参考值（NRV）依据《预包装食品营养标签通则》标签营养素参考值：能量 2000 千卡、蛋白质 60g、脂肪 60g、碳水 300g、膳食纤维 25g、钠 2000mg、维生素A 800μg、维生素C 100mg、维生素B1/B2 各 1.2mg、钙 800mg、铁 15mg。菜品营养来自原版的示例配方估算。热量分只反映这份食物的热量占比。实际热量和营养随用油、食材与做法变化。</p>
       </div>
       <details class="label-panel" id="label-panel">
         <summary>包装营养标签换算</summary>
@@ -3462,39 +3495,10 @@ html body #fridge-dialog {
           <dl id="label-breakdown" class="label-breakdown"></dl>
         </section>
       </details>
-      <form class="dish-bar" id="dish-form" role="search">
-        <input aria-label="菜品名称" autocomplete="off" id="dish-query" placeholder="试试：辣椒炒肉、番茄炒蛋、红烧肉…" type="search">
-        <button type="submit">分析</button>
-      </form>
       <div class="chips" id="dish-chips" aria-label="常用菜肴"></div>
       <p class="dish-hint">食物库中的菜肴均可算热量分，其中 67 项另有营养明细。</p>
-      <p id="dish-feedback" class="field-note" role="status"></p>
-      <div class="dish-card" id="dish-result" hidden>
-        <div class="dish-top">
-          <div class="dish-name">
-            <span class="di" id="d-icon"></span>
-            <div><h3 id="d-name"></h3><p id="d-sub"></p></div>
-          </div>
-          <div class="verdict" id="d-verdict">
-            <div class="score" id="d-score"></div>
-            <div><div class="vt" id="d-vt"></div><div class="vs" id="d-vs"></div></div>
-          </div>
-        </div>
-        <div class="grams">
-          <label for="d-grams">这份吃了</label>
-          <input id="d-grams" inputmode="decimal" max="5000" min="1" step="any" type="number" value="200">
-          <span>克</span>
-          <button data-g="100" type="button">100g</button>
-          <button data-g="200" type="button">200g</button>
-          <button data-g="300" type="button">300g</button>
-          <button data-g="500" type="button">500g</button>
-        </div>
-        <div class="nutri-grid" id="d-nutri"></div>
-        <div class="bars" id="d-bars"></div>
-        <p id="d-advice" class="advice"></p>
-        <p class="dish-foot">营养素参考值（NRV）依据《预包装食品营养标签通则》标签营养素参考值：能量 2000 千卡、蛋白质 60g、脂肪 60g、碳水 300g、膳食纤维 25g、钠 2000mg、维生素A 800μg、维生素C 100mg、维生素B1/B2 各 1.2mg、钙 800mg、铁 15mg。菜品营养来自原版的示例配方估算。热量分只反映这份食物的热量占比。实际热量和营养随用油、食材与做法变化。</p>
-      </div>
     </section>
+    </div>
     <section class="arcade" id="arcade" data-shike-view="games" hidden aria-labelledby="arcade-title">
       <header class="arcade-heading">
         <div>
@@ -4641,28 +4645,17 @@ const shikeNavigation = (() => {
   const gameHashes = new Set(['#arcade', '#restaurant', '#stall', '#bento', '#rain-kitchen']);
   const routes = new Map([
     ['#hero-title', 'lookup'], ['#converter', 'lookup'],
-    ['#photo-section', 'photo'], ['#dish-section', 'nutrition'], ['#diary', 'diary'],
+    ['#photo-section', 'nutrition'], ['#diary', 'diary'],
     ['#plan', 'plan']
   ]);
-  const narrow = matchMedia('(max-width: 760px)');
-  const photo = document.querySelector('#photo-section');
-  const dishForm = document.querySelector('#dish-form');
-  const dishFormNext = dishForm.nextElementSibling;
-  const photoFeedback = document.querySelector('#photo-feedback');
-  const nutrition = document.querySelector('#dish-section');
-  const nutritionLabel = document.querySelector('#label-panel');
-  const dishFeedback = document.querySelector('#dish-feedback');
-  const dishResult = document.querySelector('#dish-result');
   let active;
 
   function apply(hash, { focus = false } = {}) {
-    const legacyNutritionLink = narrow.matches && hash === '#dish-section';
-    if (legacyNutritionLink) {
+    if (hash === '#dish-section') {
       hash = '#photo-section';
       history.replaceState(history.state, '', hash);
     }
-    const requested = gameHashes.has(hash) ? 'games' : routes.get(hash) ?? 'lookup';
-    const route = narrow.matches && requested === 'photo' ? 'nutrition' : requested;
+    const route = gameHashes.has(hash) ? 'games' : routes.get(hash) ?? 'lookup';
     const target = views.find(view => view.dataset.shikeView === route);
     if (!target) return;
     const changed = route !== active;
@@ -4670,19 +4663,14 @@ const shikeNavigation = (() => {
       document.querySelector('#arcade [data-arcade-panel]:not([hidden])')?.dispatchEvent(new Event('arcade-hide'));
     }
     active = route;
-    for (const view of views) {
-      view.hidden = view !== target && !(narrow.matches && route === 'nutrition' && view === photo);
-    }
+    for (const view of views) view.hidden = view !== target;
     for (const link of links) {
       if (link.dataset.route === route) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (changed || focus || legacyNutritionLink) {
+    if (changed || focus || route === 'nutrition') {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (focus) {
-        const heading = narrow.matches && route === 'nutrition' ? photo : target;
-        heading.querySelector('[data-view-heading]')?.focus({ preventScroll: true });
-      }
+      if (focus) target.querySelector('[data-view-heading]')?.focus({ preventScroll: true });
     }
   }
 
@@ -4707,21 +4695,7 @@ const shikeNavigation = (() => {
   });
   window.addEventListener('hashchange', () => apply(location.hash));
   window.addEventListener('popstate', () => apply(location.hash));
-  function syncLookupLayout() {
-    if (narrow.matches) {
-      photoFeedback.before(dishForm);
-      nutritionLabel.before(dishFeedback, dishResult);
-    } else {
-      dishFormNext.before(dishForm);
-      nutrition.append(dishFeedback, dishResult);
-    }
-    apply(location.hash);
-    window.dispatchEvent(new Event('shike-route'));
-  }
-
-  if (narrow.addEventListener) narrow.addEventListener('change', syncLookupLayout);
-  else narrow.addListener(syncLookupLayout);
-  syncLookupLayout();
+  apply(location.hash);
 
   return { open, get active() { return active; } };
 })();
@@ -5247,7 +5221,6 @@ renderDiary();
   const bars = document.querySelector('#d-bars');
   const icon = document.querySelector('#d-icon');
   const verdict = document.querySelector('#d-verdict');
-  const narrow = matchMedia('(max-width: 760px)');
   let current;
 
   function findFood(value) {
@@ -5350,7 +5323,6 @@ renderDiary();
   }
 
   function revealAnalysis() {
-    if (!narrow.matches) return;
     const target = result.hidden ? feedback : result;
     if (target.textContent.trim()) target.scrollIntoView({ block: 'start' });
   }
@@ -5391,11 +5363,10 @@ renderDiary();
     render();
   }));
   document.querySelector('#nutrition-shortcut').addEventListener('click', () => {
-    shikeNavigation.open('#dish-section');
+    shikeNavigation.open('#photo-section');
     query.value = selected.name;
     showDish(selected.name, weight.valueAsNumber, selected);
-    if (narrow.matches) revealAnalysis();
-    else query.focus({ preventScroll: true });
+    revealAnalysis();
   });
   query.value = '辣椒炒肉';
   showDish(query.value);
@@ -8463,8 +8434,7 @@ const gameRandom = (() => {
   const live = $('#route-live');
   const viewNames = {
     lookup: '热量查询',
-    photo: '拍照识别',
-    nutrition: '营养分析',
+    nutrition: '查一查',
     games: '小游戏',
     diary: '饮食记录',
     plan: '定制食谱'
