@@ -3201,6 +3201,24 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
   #photo-section .dish-bar button { padding-inline: 12px; }
 }
 </style>
+<style>
+  .scale-opener { min-height: 40px; }
+  #converter .scale-opener { margin-top: 8px; }
+  .photo-card-foot { flex-wrap: wrap; }
+  #scale-dialog { max-height: calc(100dvh - 24px); overflow: auto; }
+  #scale-dialog [hidden] { display: none !important; }
+  #scale-dialog .vision-key-input { min-height: 44px; min-width: 0; font-size: 16px; box-sizing: border-box; }
+  #scale-dialog fieldset { margin: 12px 0; padding: 8px 10px; border: 1px solid var(--form-edge); border-radius: 9px; min-width: 0; }
+  .scale-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 7px; margin-top: 6px; }
+  .scale-fields label { display: grid; gap: 4px; min-width: 0; }
+  .scale-show-all { display: flex; align-items: center; gap: 7px; font-size: .88rem; min-height: 34px; margin-top: 4px; }
+  .scale-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+  #scale-dialog button { min-height: 44px; }
+  #scale-reading { display: block; margin-top: 8px; color: var(--ink); font-size: 1.45rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #scale-status { overflow-wrap: anywhere; }
+  #scale-status:empty { display: none; }
+  #scale-dialog:has(option[value="custom"]:checked) .scale-show-all { display: none; }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -3338,6 +3356,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
         <div class="presets" aria-label="常用克数">
           <button type="button" data-weight="50">50 g</button><button type="button" data-weight="100">100 g</button><button type="button" data-weight="150">150 g</button>
         </div>
+        <button class="secondary scale-opener" type="button" data-scale-input="weight" aria-haspopup="dialog">连接食物秤</button>
         <div class="energy"><span>估算热量</span><output id="energy" for="weight" aria-live="polite"></output></div>
         <div class="score-panel">
           <div class="score-label"><span>热量分</span><output id="portion-score" for="weight" aria-live="polite"></output></div>
@@ -3558,6 +3577,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           <button data-g="200" type="button">200g</button>
           <button data-g="300" type="button">300g</button>
           <button data-g="500" type="button">500g</button>
+          <button class="secondary scale-opener" type="button" data-scale-input="d-grams" aria-haspopup="dialog">连接食物秤</button>
         </div>
         <div class="nutri-grid" id="d-nutri"></div>
         <div class="bars" id="d-bars"></div>
@@ -6144,9 +6164,16 @@ const shikeIngredientCheck = (() => {
     calculator.type = 'button';
     calculator.className = 'secondary photo-review-calc';
     calculator.textContent = '份量换算';
+    grams.input.dataset.scaleWeight = '';
+    const scaleButton = document.createElement('button');
+    scaleButton.type = 'button';
+    scaleButton.className = 'secondary scale-opener';
+    scaleButton.dataset.scaleInput = '';
+    scaleButton.setAttribute('aria-haspopup', 'dialog');
+    scaleButton.textContent = '连接食物秤';
     const foot = document.createElement('div');
     foot.className = 'photo-card-foot';
-    foot.append(estimated, calculator);
+    foot.append(estimated, calculator, scaleButton);
     fields.append(name.label, grams.label, density.label, hint, foot);
     card.append(bar, fields);
     results.append(card);
@@ -10212,5 +10239,61 @@ get('clear').addEventListener('click', () => {
 again.addEventListener('click', () => draw({ reroll: true }));
 })();
 </script>
+  <dialog class="vision-key-dialog" id="scale-dialog" aria-labelledby="scale-title">
+    <h2 id="scale-title">连接食物秤</h2>
+    <p class="field-note">先在秤上去皮，再放入食物。核对重量后填入份量，饮食记录仍由你确认。</p>
+    <label class="vision-key-label" for="scale-mode">秤的连接方式</label>
+    <select class="vision-key-input" id="scale-mode">
+      <option value="standard">标准蓝牙重量服务</option>
+      <option value="custom">自定义蓝牙协议</option>
+      <option value="keyboard">键盘输出型食物秤</option>
+    </select>
+
+    <fieldset id="scale-custom" hidden>
+      <legend>设备公开协议</legend>
+      <p class="field-note">按设备文档填写。接受 16 位、32 位或完整 128 位 UUID。</p>
+      <div class="scale-fields">
+        <label>服务 UUID<input class="vision-key-input" id="scale-service" type="text" autocomplete="off" spellcheck="false" maxlength="40"></label>
+        <label>重量特征 UUID<input class="vision-key-input" id="scale-characteristic" type="text" autocomplete="off" spellcheck="false" maxlength="40"></label>
+        <label>重量格式
+          <select class="vision-key-input" id="scale-format">
+            <option value="text">UTF-8 重量文本</option>
+            <option value="uint16">16 位无符号整数</option>
+            <option value="int32">32 位有符号整数</option>
+            <option value="float32">32 位浮点数</option>
+          </select>
+        </label>
+      </div>
+      <div class="scale-fields" id="scale-binary" hidden>
+        <label>字节偏移<input class="vision-key-input" id="scale-offset" type="number" inputmode="numeric" min="0" max="508" step="1" value="0"></label>
+        <label>每单位折合克数<input class="vision-key-input" id="scale-factor" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
+        <label>字节顺序<select class="vision-key-input" id="scale-endian"><option value="le">小端</option><option value="be">大端</option></select></label>
+      </div>
+    </fieldset>
+
+    <div id="scale-device-actions">
+      <p class="field-note" id="scale-bluetooth-help" hidden>当前浏览器无法直接连接 Web Bluetooth。可换用支持的 Chrome，或使用键盘输出型秤。</p>
+      <label class="scale-show-all"><input id="scale-show-all" type="checkbox"> 在设备列表中显示未广播标准服务的秤</label>
+      <div class="scale-actions">
+        <button class="secondary" id="scale-connect" type="button">选择蓝牙设备</button>
+        <button class="secondary" id="scale-read" type="button" hidden>读取一次</button>
+        <button class="secondary" id="scale-disconnect" type="button" hidden>断开连接</button>
+      </div>
+      <output id="scale-reading" aria-label="当前重量">— 克</output>
+    </div>
+
+    <div id="scale-keyboard-field" hidden>
+      <label class="vision-key-label" for="scale-keyboard">接收重量</label>
+      <input class="vision-key-input" id="scale-keyboard" type="text" autocomplete="off" maxlength="50" placeholder="例如 180.5 g" aria-describedby="scale-keyboard-hint">
+      <p class="field-note" id="scale-keyboard-hint">在系统中配对可像键盘一样输出重量的秤，点此输入框后从秤发送。也可以输入秤屏读数。</p>
+    </div>
+
+    <p id="scale-status" class="field-note" role="status"></p>
+    <div class="vision-key-footer">
+      <button class="secondary" id="scale-close" type="button">关闭</button>
+      <button class="primary" id="scale-apply" type="button" disabled>使用当前重量</button>
+    </div>
+  </dialog>
+  <script src="assets/food-scale.js" defer></script>
 </body>
 </html>
