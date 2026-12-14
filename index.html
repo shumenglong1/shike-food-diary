@@ -10734,5 +10734,67 @@ function plate(r){
     </div>
   </dialog>
   <script src="assets/food-scale.js" defer></script>
+<style>
+/* 食刻空间 · 液态玻璃 */
+html body :is(#plus-box,#daily-box,#vision-key-dialog){
+ --pane:rgba(240,250,244,.72);--frost:#eef7ef;--shine:#ffffffbf;--edge:#ffffffa8;--glass-card:#ffffff61;--field:#ffffff9c;--mist:#93d8ca94;--sun:#def685a3;--pearl:#b1d4ff80;--veil:#f3fcf2ed;--muted:#435849;
+ --glint:inset 0 1px 0 var(--shine),inset 0 -1px 1px #32573b12,0 4px 14px #1439240a;
+}
+html[data-theme=dark] body :is(#plus-box,#daily-box,#vision-key-dialog){
+ --pane:rgba(17,34,31,.81);--frost:#142a25;--shine:#ffffff26;--edge:#e4fff52e;--glass-card:#19342b70;--field:#0b201ca6;--mist:#14836b80;--sun:#9aa9494a;--pearl:#457ca676;--veil:#142a25f0;--muted:#c8dcd1;
+}
+html body dialog:is(#plus-box,#daily-box,#vision-key-dialog){
+ background:
+ radial-gradient(ellipse 80% 40% at 7% 0%,var(--shine),transparent 82%),
+ radial-gradient(ellipse 82% 39% at 102% 12%,var(--sun),transparent 85%),
+ radial-gradient(ellipse 98% 47% at -8% 66%,var(--mist),transparent 84%),
+ radial-gradient(ellipse 94% 38% at 91% 104%,var(--pearl),transparent 90%),
+ linear-gradient(144deg,var(--glass-card),transparent 42%,var(--glass-card)),var(--pane)!important;
+ border:1px solid var(--edge)!important;border-radius:28px!important;
+ box-shadow:inset 1px 1px 1px var(--shine),inset -1px -1px 2px var(--edge),inset 0 0 24px var(--glass-card),0 22px 76px #09291e47!important;
+ -webkit-backdrop-filter:blur(25px) saturate(150%);backdrop-filter:blur(25px) saturate(150%);
+ scrollbar-width:thin;scrollbar-color:#73998670 transparent
+}
+html body dialog:is(#plus-box,#daily-box,#vision-key-dialog)::backdrop{
+ background:linear-gradient(125deg,#18372752,#15423930 60%,#17392b59)!important;
+ -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)
+}
+html body #plus-box #pl-head{
+ background:linear-gradient(115deg,var(--glass-card),transparent),var(--glass-card);
+ -webkit-backdrop-filter:blur(20px) saturate(135%);backdrop-filter:blur(20px) saturate(135%);
+ border-bottom:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--shine)
+}
+html body #plus-box :is(.pl-stat,button:not(.sel),.pl-tile),html body #daily-box :is(.day-tools button:not(.sel),.day-head button,button.secondary),html body #vision-key-dialog button.secondary{
+ background:linear-gradient(155deg,var(--glass-card),transparent 62%),var(--glass-card)!important;
+ border:1px solid var(--edge)!important;box-shadow:var(--glint)!important;color:var(--ink)!important
+}
+html body #plus-box #pl-options label:has(input[type=checkbox]){
+ background:linear-gradient(115deg,var(--glass-card),transparent),var(--glass-card);
+ padding:11px 13px;box-shadow:var(--glint);border:1px solid var(--edge);border-radius:16px;flex-wrap:nowrap;cursor:pointer
+}
+html body #plus-box #pl-options input[type=checkbox]{appearance:none;width:40px;height:24px;border-radius:20px;border:1px solid var(--edge);background:#61786fba!important;box-shadow:inset 0 2px 5px #13332633;cursor:pointer}
+#pl-options input[type=checkbox]::before{content:"";display:block;margin:2px;width:18px;height:18px;border-radius:50%;background:linear-gradient(150deg,#fff,#e1f8ec);box-shadow:0 2px 4px #19382e50;transition:transform .2s}
+html body #plus-box #pl-options input[type=checkbox]:checked{background:#217649!important}
+#pl-options input[type=checkbox]:checked::before{transform:translateX(16px)}
+html body #plus-box input:not([type=checkbox]),html body #daily-box #daily-share,html body #vision-key-dialog .vision-key-input{
+ background:var(--field)!important;border:1px solid var(--edge)!important;box-shadow:inset 0 2px 5px #143a2720,0 1px 0 var(--shine);color:var(--ink)!important
+}
+:is(#plus-box,#daily-box,#vision-key-dialog) option{background:var(--surface);color:var(--ink)}
+html body #daily-box .day-hero{box-shadow:var(--glint);border:1px solid #fff9;background:linear-gradient(120deg,#e2f5bfea,#fffbd9df)}
+html body #daily-box .day-hero :is(h2,.day-meta){color:#1c402c!important}
+html body #plus-box button.sel,html body #daily-box .day-tools button.sel{
+ background:linear-gradient(150deg,#317555,#153f34)!important;color:white!important;box-shadow:inset 0 1px 1px #ffffff75,0 4px 9px #193f2824!important
+}
+html body #plus-box button:not(.sel):is(:hover,:active){background:var(--field)!important;border-color:var(--shine)!important}
+html body #plus-box button:focus-visible,html body #plus-box input:focus-visible{outline:2px solid var(--forest-ink);outline-offset:2px}
+html[data-lite] body dialog:is(#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
+html[data-lite] body #plus-box #pl-head{background:var(--veil)}
+html[data-lite] body dialog:is(#plus-box,#daily-box,#vision-key-dialog)::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html body dialog:is(#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
+ html body #plus-box #pl-head{background:var(--veil)}
+}
+@media(forced-colors:active){html body #plus-box #pl-options input[type=checkbox]{appearance:auto}#pl-options input[type=checkbox]::before{display:none}}
+</style>
 </body>
 </html>
