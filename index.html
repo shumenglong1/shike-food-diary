@@ -3238,10 +3238,11 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
           <div class="fx-drop-menu" id="fx-drop-menu" role="menu" aria-labelledby="fx-drop-btn" hidden>
             <a class="fx-drop-route" role="menuitem" data-route="games" href="#arcade">小游戏<small>四款</small></a>
             <div class="fx-drop-route fx-sep-route" role="separator"></div>
+            <button type="button" role="menuitem" data-fx="daily" id="daily-open" aria-haspopup="dialog">每日菜谱</button>
             <button type="button" role="menuitem" data-fx="plan">定制食谱<small>算热量</small></button>
             <button type="button" role="menuitem" data-fx="export">导出食谱 XLS</button>
             <div class="fx-drop-sep" role="separator"></div>
-            <button type="button" role="menuitem" data-fx="key">AI 设置</button>
+            <button type="button" role="menuitem" data-fx="key">AI 与提醒设置</button>
             <button type="button" role="menuitem" data-fx="clear">清空本机数据</button>
           </div>
         </div>
@@ -3440,7 +3441,7 @@ html body #photo-section .dish-bar input { background: var(--form-field) !import
 </dialog>
 <dialog class="vision-key-dialog" id="vision-key-dialog" aria-labelledby="vision-key-title">
       <form id="vision-key-form" autocomplete="off">
-        <h2 id="vision-key-title">AI 设置</h2>
+        <h2 id="vision-key-title">AI 与提醒设置</h2><label class="daily-opt"><input type="checkbox" data-daily-off>不再弹出每日菜谱</label><p class="field-note">勾选后立即生效，仍可从「更多」查看每日菜谱。</p>
         <p id="vision-key-description" class="field-note">每家服务的密钥分别保存在当前浏览器。AI 功能会把所需数据发送给你选中的服务商。</p>
         <label class="vision-key-label" for="ai-provider">AI 服务商</label>
         <select class="vision-key-input" id="ai-provider" aria-describedby="ai-provider-profile">
@@ -9814,6 +9815,37 @@ const shikeXls = (() => {
   });
 })();
 </script>
+<style>
+html body #daily-box{background:var(--surface-blur) !important;width:min(424px,calc(100% - 24px));max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:26px;padding:clamp(15px,5vw,24px);font-size:15px;line-height:1.6}
+#daily-box .day-head,#daily-box footer,#daily-box .day-hero{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#daily-box .day-head{font-size:14px;font-weight:700}
+#daily-box .day-head span{color:var(--muted);margin-left:10px;font-weight:400}
+#daily-box .day-head button{background:var(--glass-2);color:inherit;border:1px solid var(--border);width:38px;height:38px;border-radius:50%;font-size:21px;line-height:1;padding:0}
+#daily-box .day-hero{background:linear-gradient(120deg,#dcefb2,#f7efd1);color:#183827;padding:16px;border-radius:19px;margin:12px 0 16px;min-height:114px}
+#daily-box h2{font-size:clamp(20px,5.7vw,26px);color:inherit;margin:0 0 4px;line-height:1.3}
+#daily-box .day-meta{font-size:13px}
+#daily-art{font-size:48px;line-height:1;flex:none}
+#daily-art img{display:block;position:static;width:clamp(62px,20vw,90px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 6px 14px #33481122}
+#daily-box p{margin:4px 0 14px;color:var(--muted);font-size:14px}
+#daily-box ol{list-style:none;padding:0;margin:7px 0 10px;counter-reset:step}
+#daily-box li{display:flex;gap:10px;margin:6px 0;font-size:14px}
+#daily-box li:before{counter-increment:step;content:counter(step);flex:none;background:var(--ok-surface);color:var(--ok-ink);width:23px;height:23px;border-radius:50%;text-align:center;font-weight:700}
+#daily-box footer{margin-top:10px}
+#daily-box footer button{flex:1;min-height:44px}
+html body label.daily-opt{display:flex;align-items:center;gap:9px;min-height:42px;font-size:14px;color:var(--muted);cursor:pointer}
+html body label.daily-opt input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#daily-box .daily-opt{border-top:1px solid var(--border)}
+#vision-key-dialog{max-height:90vh;overflow:auto}
+</style>
+<dialog class="vision-key-dialog" id="daily-box" aria-labelledby="daily-title">
+<div class="day-head"><div>每日菜谱<span id="daily-date"></span></div><button aria-label="关闭每日菜谱" id="daily-close" autofocus>×</button></div>
+<div aria-live="polite">
+<div class="day-hero"><div><h2 id="daily-title"></h2><div class="day-meta" id="daily-time"></div><div class="day-meta" id="daily-energy"></div></div><div id="daily-art" aria-hidden="true"></div></div>
+<b>食材用量</b><p id="daily-food"></p>
+<b>做法</b><ol id="daily-steps"></ol>
+</div><label class="daily-opt"><input type="checkbox" data-daily-off>不再弹出每日菜谱</label>
+<footer><button class="secondary" id="daily-next">换一道</button><button class="primary" id="daily-done">知道了</button></footer>
+</dialog>
 <script id="shike-fridge">
 (() => {
 const recipeCards = [
@@ -10237,6 +10269,67 @@ get('clear').addEventListener('click', () => {
   resetDeck();
 });
 again.addEventListener('click', () => draw({ reroll: true }));
+{
+  const el = key => document.getElementById('daily-' + key);
+  const box = el('box');
+  const switches = document.querySelectorAll('[data-daily-off]');
+  const offKey = 'shike-daily-off-v1', seenKey = 'shike-daily-seen-v1';
+  const temp = new Map();
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return temp.get(key); }
+  }
+  function write(key,value) {
+    temp.set(key,value);
+    try { localStorage.setItem(key,value); } catch {
+      announce('无法保存到浏览器，提醒设置仅本次有效。');
+    }
+  }
+  function sync(off) { switches.forEach(input => input.checked = off); }
+  sync(read(offKey) === '1');
+  switches.forEach(input => input.addEventListener('change', () => {
+    write(offKey,input.checked ? '1' : '0');
+    sync(input.checked);
+  }));
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key === offKey) sync(read(offKey) === '1');
+  });
+  let index;
+  function render() {
+    const r = recipes[index], energy = kcalOf(r);
+    el('title').textContent = r.name;
+    el('time').textContent = r.minutes + ' 分钟 · ' + r.tool;
+    el('energy').textContent = '整道菜约 ' + energy.total + ' 千卡';
+    el('food').textContent = energy.rows.map(row => row.label).join('、');
+    el('steps').replaceChildren(...r.steps.map(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      return li;
+    }));
+    const art = el('art');
+    const food = [r.name,...r.ingredients].map(n => findDiaryFood(n)).find(f => f && directVisual(f));
+    art.textContent = '🍳';
+    if (food) {
+      const img = foodVisual(food);
+      img.onerror = () => { if (img.parentNode === art) art.textContent = '🍳'; };
+      art.replaceChildren(img);
+    }
+    box.scrollTop = 0;
+  }
+  function show(auto) {
+    const now = new Date(), m = now.getMonth(), day = now.getDate();
+    const serial = Date.UTC(now.getFullYear(),m,day) / 86400000;
+    if (auto && (read(offKey) === '1' || read(seenKey) === String(serial) || document.querySelector('dialog[open]'))) return;
+    index = serial * 7 % recipes.length;
+    el('date').textContent = (m+1) + ' 月 ' + day + ' 日';
+    render();
+    box.showModal();
+    write(seenKey,String(serial));
+  }
+  el('next').onclick = () => { index = (index + 11) % recipes.length; render(); };
+  el('close').onclick = el('done').onclick = () => box.close();
+  el('open').onclick = () => show(false);
+  document.addEventListener('DOMContentLoaded', () => show(true), { once:true });
+}
 })();
 </script>
   <dialog class="vision-key-dialog" id="scale-dialog" aria-labelledby="scale-title">
