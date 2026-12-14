@@ -9887,7 +9887,7 @@ html body .hero .hero-photo{box-shadow:inset 0 0 0 800px var(--tint,transparent)
 </style>
 <dialog id="plus-box" class="vision-key-dialog" aria-labelledby="pl-title"><div id="pl-head"><button id="pl-back">总览</button><h2 id="pl-title">食刻空间</h2><button id="pl-close">关闭</button></div><div id="pl-body"></div></dialog>
 <style>
-html body #fx-drop-menu{background:var(--surface)!important;backdrop-filter:blur(24px)!important}
+
 html body #daily-box,html body #plus-box{background:var(--surface)!important}
 #daily-art svg{max-width:100%;margin:auto}
 #daily-box .day-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
@@ -10736,14 +10736,14 @@ function plate(r){
   <script src="assets/food-scale.js" defer></script>
 <style>
 /* 食刻空间 · 液态玻璃 */
-html body :is(#plus-box,#daily-box,#vision-key-dialog){
+html body :is(#fx-drop-menu,#plus-box,#daily-box,#vision-key-dialog){
  --pane:rgba(240,250,244,.72);--frost:#eef7ef;--shine:#ffffffbf;--edge:#ffffffa8;--glass-card:#ffffff61;--field:#ffffff9c;--mist:#93d8ca94;--sun:#def685a3;--pearl:#b1d4ff80;--veil:#f3fcf2ed;--muted:#435849;
  --glint:inset 0 1px 0 var(--shine),inset 0 -1px 1px #32573b12,0 4px 14px #1439240a;
 }
-html[data-theme=dark] body :is(#plus-box,#daily-box,#vision-key-dialog){
+html[data-theme=dark] body :is(#fx-drop-menu,#plus-box,#daily-box,#vision-key-dialog){
  --pane:rgba(17,34,31,.81);--frost:#142a25;--shine:#ffffff26;--edge:#e4fff52e;--glass-card:#19342b70;--field:#0b201ca6;--mist:#14836b80;--sun:#9aa9494a;--pearl:#457ca676;--veil:#142a25f0;--muted:#c8dcd1;
 }
-html body dialog:is(#plus-box,#daily-box,#vision-key-dialog){
+html body :is(#fx-drop-menu,#plus-box,#daily-box,#vision-key-dialog){
  background:
  radial-gradient(ellipse 80% 40% at 7% 0%,var(--shine),transparent 82%),
  radial-gradient(ellipse 82% 39% at 102% 12%,var(--sun),transparent 85%),
@@ -10787,14 +10787,37 @@ html body #plus-box button.sel,html body #daily-box .day-tools button.sel{
 }
 html body #plus-box button:not(.sel):is(:hover,:active){background:var(--field)!important;border-color:var(--shine)!important}
 html body #plus-box button:focus-visible,html body #plus-box input:focus-visible{outline:2px solid var(--forest-ink);outline-offset:2px}
-html[data-lite] body dialog:is(#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
+html[data-lite] body :is(#fx-drop-menu,#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
 html[data-lite] body #plus-box #pl-head{background:var(--veil)}
 html[data-lite] body dialog:is(#plus-box,#daily-box,#vision-key-dialog)::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- html body dialog:is(#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
+ html body :is(#fx-drop-menu,#plus-box,#daily-box,#vision-key-dialog){--pane:var(--frost)}
  html body #plus-box #pl-head{background:var(--veil)}
 }
 @media(forced-colors:active){html body #plus-box #pl-options input[type=checkbox]{appearance:auto}#pl-options input[type=checkbox]::before{display:none}}
+html body #fx-drop-menu {
+ overscroll-behavior:contain; padding:10px;
+ background-clip:padding-box!important;
+}
+html body #fx-drop-menu :is([role=menuitem],.fx-appearance button){
+ background:linear-gradient(135deg,var(--glass-card),transparent 90%),var(--glass-card)!important;
+ border:1px solid var(--edge);border-radius:15px;box-shadow:var(--glint);margin:4px 0;
+ color:var(--ink)!important;display:flex;align-items:center;justify-content:space-between;
+}
+html body #fx-drop-menu :is([role=menuitem],.fx-appearance button):is(:hover,:focus-visible,:active){background:var(--field)!important}
+html body #fx-drop-menu .fx-appearance button[aria-pressed=true]{
+ background:linear-gradient(145deg,#307455,#174538)!important;color:white!important
+}
+html body #fx-drop-menu .fx-appearance button[aria-pressed=true] small{color:#e3ffdf!important}
+html body #fx-drop-menu [data-fx=clear]{color:var(--danger-ink)!important}
+html body #fx-drop-menu :is(.fx-drop-sep,.fx-sep-route){background:var(--edge)!important;margin:8px 0}
+html body #fx-drop-menu .fx-appearance-title{color:var(--muted)!important}
+@media(max-width:760px){
+ html body #fx-drop-menu{left:8px;right:8px;bottom:8px;width:auto;max-width:none;max-height:calc(90dvh - 16px);padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+ html body #fx-drop-menu .fx-appearance{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:5px}
+ html body #fx-drop-menu .fx-appearance-title{grid-column:1/-1}
+ html body #fx-drop-menu .fx-appearance button{justify-content:center;gap:4px;padding:6px 3px;min-height:42px}
+}
 </style>
 </body>
 </html>
